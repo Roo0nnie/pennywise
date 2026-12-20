@@ -74,7 +74,9 @@ flutter:
   # The `.env` file is deliberately NOT bundled. A Flutter asset ships
   # inside the APK in cleartext and is readable by unzipping it, so config
   # arrives via --dart-define instead (see ApiConstants).
-  assets: []
+  assets:
+    - assets/fonts/Roboto-Regular.ttf
+    - assets/fonts/Roboto-Bold.ttf
 
 # Builds package:sqlite3 with SQLCipher, so the database is AES-256 encrypted.
 hooks:

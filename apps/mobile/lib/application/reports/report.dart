@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../domain/formats.dart';
 import '../transaction_query.dart';
 
@@ -33,6 +35,11 @@ class ReportData {
     required this.columns,
     required this.rows,
     this.header = const [],
+    this.period = '',
+    this.keys = const [],
+    this.filters = const {},
+    this.generatedAt,
+    this.slug = 'report',
   });
 
   final String title;
@@ -42,6 +49,34 @@ class ReportData {
   final List<(String, String)> header;
   final List<String> columns;
   final List<List<Object?>> rows;
+
+  /// The period in words, printed on every PDF page.
+  final String period;
+
+  /// Fixed field names for JSON, one per column. Empty means they are made
+  /// from [columns].
+  final List<String> keys;
+
+  /// The filters the report was built with, for the JSON `meta`.
+  final Map<String, Object?> filters;
+  final DateTime? generatedAt;
+
+  /// File name stem, such as `transaction-register`.
+  final String slug;
+
+  /// The same report, marked as generated at [at].
+  ReportData stamped(DateTime at) => ReportData(
+    title: title,
+    username: username,
+    columns: columns,
+    rows: rows,
+    header: header,
+    period: period,
+    keys: keys,
+    filters: filters,
+    generatedAt: at,
+    slug: slug,
+  );
 }
 
 abstract interface class ReportDefinition {
@@ -51,5 +86,6 @@ abstract interface class ReportDefinition {
 abstract interface class Exporter {
   String get extension;
   String get mimeType;
-  List<int> export(ReportData data, AppFormats formats);
+  /// May be slow for a big report: run it with `runExport`.
+  FutureOr<List<int>> export(ReportData data, AppFormats formats);
 }
