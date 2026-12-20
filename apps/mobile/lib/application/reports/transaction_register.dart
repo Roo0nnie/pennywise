@@ -48,6 +48,21 @@ class TransactionRegister implements ReportDefinition {
     return ReportData(
       title: labels.title,
       username: await profiles.username(),
+      slug: 'transaction-register',
+      filters: filter.toJson(),
+      period: from == null && to == null
+          ? labels.allDates
+          : '${from == null ? '…' : formatDate(from)} – '
+                '${to == null ? '…' : formatDate(to)}',
+      keys: const [
+        'date',
+        'account',
+        'category',
+        'payee',
+        'amount',
+        'tags',
+        'notes',
+      ],
       header: [
         (
           labels.period,

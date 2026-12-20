@@ -19,6 +19,18 @@ class ReportFilter {
   final int? accountId;
   final int? categoryId;
 
+  /// Fixed English keys, so the JSON does not change with the language.
+  Map<String, Object?> toJson() => {
+    'from': from == null ? null : _day(from!),
+    'to': to == null ? null : _day(to!),
+    'account_id': accountId,
+    'category_id': categoryId,
+  };
+
+  static String _day(DateTime d) =>
+      '${'${d.year}'.padLeft(4, '0')}-${'${d.month}'.padLeft(2, '0')}-'
+      '${'${d.day}'.padLeft(2, '0')}';
+
   TransactionQuery get query => TransactionQuery(
     from: from,
     to: to,
