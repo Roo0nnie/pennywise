@@ -455,7 +455,19 @@ jobs:
 
       # Includes the migration test from every prior schema version.
       - name: Test
-        run: flutter test test/pw
+        run: flutter test test/pw --file-reporter json:test-results.json
+
+      # Includes the release checks (no INTERNET, no data-collecting
+      # packages, no copyleft licences, no printing), so their results are
+      # kept with every run.
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mobile-test-results
+          path: apps/mobile/test-results.json
+          if-no-files-found: ignore
+          retention-days: 14
 
   # Compiles the native projects, which nothing above does. The Android build
   # runs on Linux; the iOS one needs macOS (about ten times the runner cost),
