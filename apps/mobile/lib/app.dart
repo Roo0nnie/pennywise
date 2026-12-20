@@ -9,6 +9,7 @@ import 'data/database_store.dart';
 import 'domain/formats.dart';
 import 'l10n/l10n.dart';
 import 'presentation/formats_scope.dart';
+import 'presentation/lock/lock_gate.dart';
 import 'presentation/screens/onboarding_screen.dart';
 import 'presentation/shell.dart';
 import 'presentation/theme.dart';
@@ -64,11 +65,14 @@ class _PennyWiseAppState extends State<PennyWiseApp> {
           ...widget.overrides,
         ],
         child: Consumer(
-          builder: (context, ref, _) => _app(
-            key: ValueKey(db),
-            preferences:
-                ref.watch(preferencesProvider).value ?? const Preferences(),
-            home: const _Gate(),
+          builder: (context, ref, _) => LockBackGuard(
+            child: _app(
+              key: ValueKey(db),
+              preferences:
+                  ref.watch(preferencesProvider).value ?? const Preferences(),
+              home: const _Gate(),
+              locked: true,
+            ),
           ),
         ),
       );
@@ -79,6 +83,7 @@ class _PennyWiseAppState extends State<PennyWiseApp> {
     required Widget home,
     Preferences preferences = const Preferences(),
     Key? key,
+    bool locked = false,
   }) => MaterialApp(
     key: key,
     onGenerateTitle: (context) => context.l10n.pwAppName,
@@ -92,8 +97,11 @@ class _PennyWiseAppState extends State<PennyWiseApp> {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     // Above the navigator, so pushed screens see the formats too.
-    builder: (context, child) =>
-        FormatsScope(formats: preferences.formats, child: child!),
+    builder: (context, child) {
+      final app = FormatsScope(formats: preferences.formats, child: child!);
+      // The lock needs the database, so it wraps only the opened app.
+      return locked ? LockGate(child: app) : app;
+    },
     home: home,
   );
 }

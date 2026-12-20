@@ -6,6 +6,7 @@ import '../../application/providers.dart';
 import '../../application/settings_service.dart';
 import '../../domain/formats.dart';
 import '../../l10n/l10n.dart';
+import '../lock/security_settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
@@ -96,7 +97,7 @@ class SettingsScreen extends ConsumerWidget {
               settings.setFirstDayOfWeek,
             ),
           ]),
-          section(l10n.pwSecurity, const []),
+          section(l10n.pwSecurity, const [SecuritySettings()]),
           section(l10n.pwNotifications, const []),
           section(l10n.pwData, [Text(l10n.pwDataLossNotice)]),
           section(l10n.pwAbout, [

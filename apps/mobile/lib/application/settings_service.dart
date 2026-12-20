@@ -11,6 +11,22 @@ class Preferences {
   final AppFormats formats;
 }
 
+/// The non-secret lock settings. The PIN itself is never in the database.
+class LockSettings {
+  const LockSettings({
+    this.timeout = const Duration(seconds: 60),
+    this.biometric = false,
+    this.privacy = false,
+  });
+
+  static const timeouts = [0, 15, 30, 60, 300];
+
+  /// Idle time before locking. Zero locks as soon as the app is left.
+  final Duration timeout;
+  final bool biometric;
+  final bool privacy;
+}
+
 /// Typed accessors for the user preferences kept in `app_setting`.
 class SettingsService {
   SettingsService(this.db);
@@ -49,6 +65,41 @@ class SettingsService {
     }
     return _set('first_day_of_week', '$weekday');
   }
+
+  Stream<LockSettings> watchLock() =>
+      db.select(db.appSettings).watch().map((rows) {
+        final values = {for (final row in rows) row.key: row.value};
+        final seconds = int.tryParse(values['lock_timeout_seconds'] ?? '');
+        return LockSettings(
+          timeout: Duration(
+            seconds: LockSettings.timeouts.contains(seconds) ? seconds! : 60,
+          ),
+          biometric: values['lock_biometric'] == 'on',
+          privacy: values['privacy_mode'] == 'on',
+        );
+      });
+
+  /// Records that the lock was enabled, changed or disabled. Disabling also
+  /// turns biometric unlock off.
+  Future<void> setAppLock(bool enabled) => db.transaction(() async {
+    await _set('app_lock', _onOff(enabled));
+    if (!enabled) await setBiometricUnlock(false);
+  });
+
+  Future<void> setLockTimeout(int seconds) {
+    if (!LockSettings.timeouts.contains(seconds)) {
+      throw ArgumentError('not a timeout option');
+    }
+    return _set('lock_timeout_seconds', '$seconds');
+  }
+
+  Future<void> setBiometricUnlock(bool enabled) =>
+      _set('lock_biometric', _onOff(enabled));
+
+  Future<void> setPrivacyMode(bool enabled) =>
+      _set('privacy_mode', _onOff(enabled));
+
+  static String _onOff(bool value) => value ? 'on' : 'off';
 
   Future<void> _set(String key, String value) =>
       db.runMutation('settings', 'setting', () async {

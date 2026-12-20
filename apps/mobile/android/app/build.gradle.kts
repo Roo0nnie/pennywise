@@ -139,6 +139,11 @@ tasks.whenTaskAdded {
     }
 }
 
+dependencies {
+    // LaunchTheme is an AppCompat theme (local_auth).
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}
+
 flutter {
     source = "../.."
 }
