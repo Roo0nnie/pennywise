@@ -1,0 +1,70 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/database.dart';
+import '../platform/file_exporter.dart';
+import 'account_service.dart';
+import 'category_service.dart';
+import 'profile_service.dart';
+import 'settings_service.dart';
+import 'transaction_service.dart';
+
+/// Overridden once the encrypted database is open.
+final databaseProvider = Provider<AppDatabase>(
+  (ref) => throw UnimplementedError('database is not open'),
+);
+
+final fileExporterProvider = Provider<FileExporter>(
+  (ref) => const PluginFileExporter(),
+);
+
+final profileServiceProvider = Provider(
+  (ref) => ProfileService(ref.watch(databaseProvider)),
+);
+final settingsServiceProvider = Provider(
+  (ref) => SettingsService(ref.watch(databaseProvider)),
+);
+final accountServiceProvider = Provider(
+  (ref) => AccountService(ref.watch(databaseProvider)),
+);
+final categoryServiceProvider = Provider(
+  (ref) => CategoryService(ref.watch(databaseProvider)),
+);
+final transactionServiceProvider = Provider(
+  (ref) => TransactionService(ref.watch(databaseProvider)),
+);
+
+final profileProvider = StreamProvider(
+  (ref) => ref.watch(profileServiceProvider).watchProfile(),
+);
+final setupDoneProvider = StreamProvider(
+  (ref) => ref.watch(profileServiceProvider).watchSetupDone(),
+);
+final preferencesProvider = StreamProvider(
+  (ref) => ref.watch(settingsServiceProvider).watch(),
+);
+final allAccountsProvider = StreamProvider(
+  (ref) => ref.watch(accountServiceProvider).watchBalances(),
+);
+
+/// Active accounts: the ones offered in pickers and counted in totals.
+final accountsProvider = Provider(
+  (ref) => ref
+      .watch(allAccountsProvider)
+      .whenData((all) => all.where((a) => !a.archived).toList()),
+);
+final categoriesProvider = StreamProvider(
+  (ref) => ref.watch(categoryServiceProvider).watchAll(),
+);
+final tagsProvider = StreamProvider(
+  (ref) => ref.watch(transactionServiceProvider).watchTags(),
+);
+final transactionsProvider = StreamProvider.autoDispose
+    .family<List<TxnView>, (TransactionQuery, int)>(
+      (ref, args) =>
+          ref.watch(transactionServiceProvider).watch(args.$1, limit: args.$2),
+    );
+final monthTotalsProvider = StreamProvider(
+  (ref) => ref
+      .watch(transactionServiceProvider)
+      .watchMonthTotals(ref.watch(databaseProvider).now()),
+);

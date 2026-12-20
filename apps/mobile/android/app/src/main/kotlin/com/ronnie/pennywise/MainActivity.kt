@@ -1,4 +1,4 @@
-package com.quanbyit.turbotemplate
+package com.ronnie.pennywise
 
 import io.flutter.embedding.android.FlutterActivity
 

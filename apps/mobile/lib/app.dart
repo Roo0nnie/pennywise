@@ -1,41 +1,157 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:toastification/toastification.dart';
-import 'package:mobile/core/constants/app_info.dart';
-import 'package:mobile/core/navigation/app_router.dart';
-import 'package:mobile/core/theme/theme_provider.dart';
-import 'package:mobile/l10n/l10n.dart';
-import 'package:mobile/shared/widgets/offline_banner.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 
-/// Root widget for the application.
-///
-/// Wrapped with [ToastificationWrapper] so toasts can show globally.
-/// Uses [GoRouter] for declarative routing with redirect logic based on
-/// onboarding completion and authentication state.
-class App extends ConsumerWidget {
-  const App({super.key});
+import 'application/providers.dart';
+import 'application/settings_service.dart';
+import 'data/database.dart';
+import 'data/database_store.dart';
+import 'domain/formats.dart';
+import 'l10n/l10n.dart';
+import 'presentation/formats_scope.dart';
+import 'presentation/screens/onboarding_screen.dart';
+import 'presentation/shell.dart';
+import 'presentation/theme.dart';
+import 'presentation/widgets.dart';
+
+/// Opens the encrypted database, then shows onboarding or the app.
+class PennyWiseApp extends StatefulWidget {
+  const PennyWiseApp({
+    super.key,
+    required this.store,
+    this.overrides = const [],
+  });
+
+  final DatabaseStore store;
+
+  /// Replaces platform services in tests.
+  final List<Override> overrides;
+
+  @override
+  State<PennyWiseApp> createState() => _PennyWiseAppState();
+}
+
+class _PennyWiseAppState extends State<PennyWiseApp> {
+  late Future<AppDatabase> _database = widget.store.open();
+
+  Future<void> _reset() async {
+    await widget.store.erase();
+    setState(() {
+      _database = widget.store.open();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _database,
+    builder: (context, snapshot) {
+      final ready = snapshot.connectionState == ConnectionState.done;
+      final db = ready ? snapshot.data : null;
+      if (db == null) {
+        return _app(
+          home: !ready
+              ? const PwScreen(
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              : _UnreadableScreen(error: snapshot.error, onReset: _reset),
+        );
+      }
+      // A new key drops every screen of the old database after a reset.
+      return ProviderScope(
+        key: ValueKey(db),
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          ...widget.overrides,
+        ],
+        child: Consumer(
+          builder: (context, ref, _) => _app(
+            key: ValueKey(db),
+            preferences:
+                ref.watch(preferencesProvider).value ?? const Preferences(),
+            home: const _Gate(),
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _app({
+    required Widget home,
+    Preferences preferences = const Preferences(),
+    Key? key,
+  }) => MaterialApp(
+    key: key,
+    onGenerateTitle: (context) => context.l10n.pwAppName,
+    theme: pwTheme(Brightness.light),
+    darkTheme: pwTheme(Brightness.dark),
+    themeMode: switch (preferences.theme) {
+      ThemeChoice.system => ThemeMode.system,
+      ThemeChoice.light => ThemeMode.light,
+      ThemeChoice.dark => ThemeMode.dark,
+    },
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    // Above the navigator, so pushed screens see the formats too.
+    builder: (context, child) =>
+        FormatsScope(formats: preferences.formats, child: child!),
+    home: home,
+  );
+}
+
+class _Gate extends ConsumerWidget {
+  const _Gate();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mode = ref.watch(themeModeProvider);
-    final light = ref.watch(lightThemeProvider);
-    final dark = ref.watch(darkThemeProvider);
-    final router = ref.watch(appRouterProvider);
+    final profile = ref.watch(profileProvider);
+    final setupDone = ref.watch(setupDoneProvider);
+    if (!profile.hasValue || !setupDone.hasValue) {
+      return const PwScreen(child: SizedBox());
+    }
+    if (profile.value == null) return const WelcomeScreen();
+    if (!setupDone.requireValue) return const SetupScreen();
+    return const HomeShell();
+  }
+}
 
-    return ToastificationWrapper(
-      child: MaterialApp.router(
-        title: AppInfo.name,
-        // The device language when it is supported, English otherwise.
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        debugShowCheckedModeBanner: false,
-        themeMode: mode,
-        theme: light,
-        darkTheme: dark,
-        routerConfig: router,
-        // Above every route, so each screen gets the offline strip for free.
-        builder: (context, child) =>
-            OfflineBanner(child: child ?? const SizedBox.shrink()),
+/// Reset is offered only for damaged data.
+class _UnreadableScreen extends StatelessWidget {
+  const _UnreadableScreen({required this.error, required this.onReset});
+
+  final Object? error;
+  final Future<void> Function() onReset;
+
+  Future<void> _confirm(BuildContext context) async {
+    final l10n = context.l10n;
+    if (await pwConfirm(
+      context,
+      title: l10n.pwResetTitle,
+      body: l10n.pwResetBody,
+      action: l10n.pwReset,
+    )) {
+      await onReset();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final damaged = error is DatabaseUnreadable;
+    return PwScreen(
+      child: PwList(
+        children: [
+          const SizedBox(height: 80),
+          Text(
+            damaged
+                ? l10n.pwDamagedBody
+                : error is MigrationFailed
+                ? l10n.pwUpdateFailed
+                : l10n.pwOpenFailed,
+            textAlign: TextAlign.center,
+          ),
+          if (damaged)
+            PwButton(label: l10n.pwReset, onPressed: () => _confirm(context)),
+        ],
       ),
     );
   }
