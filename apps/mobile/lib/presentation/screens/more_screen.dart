@@ -4,6 +4,7 @@ import '../../l10n/l10n.dart';
 import '../widgets.dart';
 import 'accounts_screens.dart';
 import 'categories_screens.dart';
+import 'recurring_screens.dart';
 import 'reports_screen.dart';
 import 'settings_screen.dart';
 import 'transactions_screen.dart';
@@ -43,6 +44,7 @@ class MoreScreen extends StatelessWidget {
                 pwPush(context, TransactionsScreen(initial: query)),
           ),
         ),
+        entry(l10n.pwRecTitle, const RecurringScreen()),
         entry(l10n.pwReports, const ReportsScreen()),
         entry(l10n.pwSettings, const SettingsScreen()),
         PwPanel(child: Text(l10n.pwDataLossNotice)),

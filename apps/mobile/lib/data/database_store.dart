@@ -98,6 +98,8 @@ class DatabaseStore {
             throw StateError('SQLCipher is not available');
           }
           raw.execute('PRAGMA key = "x\'$key\'"');
+          // The background job may be writing at the same moment.
+          raw.execute('PRAGMA busy_timeout = 2000');
         },
       );
 

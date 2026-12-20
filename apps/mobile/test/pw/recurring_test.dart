@@ -1,0 +1,498 @@
+import 'dart:io';
+import 'dart:isolate';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/application/account_service.dart';
+import 'package:mobile/application/category_service.dart';
+import 'package:mobile/application/recurring_jobs.dart';
+import 'package:mobile/application/recurring_service.dart';
+import 'package:mobile/application/reminder_scheduler.dart';
+import 'package:mobile/application/settings_service.dart';
+import 'package:mobile/application/transaction_service.dart';
+import 'package:mobile/data/database.dart';
+import 'package:mobile/data/database_store.dart';
+
+import 'support.dart';
+import 'support_recurring.dart';
+
+/// Opens its own connection to the same file, as the background job does.
+Future<int> _generateInIsolate(String path, String key, DateTime now) =>
+    Isolate.run(() async {
+      final db = await DatabaseStore(
+        file: File(path),
+        keys: MemoryKeyStore()..key = key,
+        build: (e) => AppDatabase(e, now: () => now),
+      ).open();
+      try {
+        return await RecurringService(db).generateDue();
+      } finally {
+        await db.close();
+      }
+    });
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  late DatabaseStore store;
+  late AppDatabase db;
+  late Fixture fx;
+  late RecurringService recurring;
+  late TransactionService txns;
+  late FakeNotifications notifications;
+  late ReminderScheduler reminders;
+  late DateTime clock;
+
+  setUp(() async {
+    clock = DateTime(2026, 6, 15, 8);
+    final temporary = temporaryStore();
+    store = DatabaseStore(
+      file: temporary.file,
+      keys: temporary.keys,
+      build: (e) => AppDatabase(e, now: () => clock),
+    );
+    db = await store.open();
+    fx = await Fixture.create(db);
+    recurring = RecurringService(db);
+    txns = TransactionService(db);
+    notifications = FakeNotifications();
+    reminders = ReminderScheduler(db, notifications);
+  });
+
+  tearDown(() async {
+    await db.close();
+    await store.erase();
+  });
+
+  ScheduleDraft rent({
+    DateTime? start,
+    DateTime? end,
+    Frequency frequency = Frequency.monthly,
+    int interval = 1,
+    int amount = 500000,
+    int? reminder,
+    String? payee = 'Landlord',
+    int? account,
+    int? category,
+  }) => ScheduleDraft(
+    kind: CategoryKind.expense,
+    amountCentavos: amount,
+    accountId: account ?? fx.wallet,
+    categoryId: category ?? fx.category('rent'),
+    frequency: frequency,
+    interval: interval,
+    startDate: start ?? DateTime(2026, 7, 1),
+    endDate: end,
+    payee: payee,
+    reminderDaysBefore: reminder,
+  );
+
+  Future<List<TxnRow>> rows() => db.select(db.txns).get();
+  Future<List<String?>> dueDates() async =>
+      [for (final t in await rows()) t.recurringDueDate]..sort();
+  Future<List<AuditRow>> audits() => db.select(db.auditLogs).get();
+  Future<ScheduleView> view(int id) async =>
+      (await recurring.list()).singleWhere((s) => s.id == id);
+
+  group('defining schedules', () {
+    test('saves, shows the next due date and is audited', () async {
+      final id = await recurring.create(rent());
+
+      expect((await view(id)).nextDue, DateTime.utc(2026, 7, 1));
+      final audit = (await audits()).last;
+      expect(audit.action, 'create');
+      expect(audit.entityType, 'recurring_schedule');
+    });
+
+    test('every frequency saves and custom keeps its interval', () async {
+      for (final frequency in Frequency.values) {
+        final id = await recurring.create(
+          rent(frequency: frequency, interval: 9),
+        );
+        expect(
+          (await recurring.get(id)).intervalN,
+          frequency == Frequency.custom ? 9 : 1,
+        );
+      }
+    });
+
+    test('rejects an end date before the start date', () async {
+      await expectLater(
+        recurring.create(rent(end: DateTime(2026, 6, 30))),
+        throwsArgumentError,
+      );
+      expect(await db.select(db.recurringSchedules).get(), isEmpty);
+    });
+
+    test('rejects a wrong category kind and a reminder over 7 days', () async {
+      await expectLater(
+        recurring.create(rent(category: fx.category('salary'))),
+        throwsArgumentError,
+      );
+      await expectLater(
+        recurring.create(rent(reminder: 8)),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('generating', () {
+    test('creates the missed occurrences, each on its due date', () async {
+      await recurring.create(rent(start: DateTime(2026, 3, 15)));
+      clock = DateTime(2026, 3, 15, 8);
+      expect(await recurring.generateDue(), 1);
+      // Three months closed.
+      clock = DateTime(2026, 6, 15, 8);
+
+      expect(await recurring.generateDue(), 3);
+      expect(await dueDates(), [
+        '2026-03-15',
+        '2026-04-15',
+        '2026-05-15',
+        '2026-06-15',
+      ]);
+      for (final t in await rows()) {
+        expect(t.isAutoGenerated, isTrue);
+        final at = DateTime.fromMillisecondsSinceEpoch(t.occurredAt);
+        expect(dateKey(at), t.recurringDueDate);
+      }
+      final created = (await audits()).where(
+        (a) => a.entityType == 'txn' && a.action == 'create',
+      );
+      expect(created, hasLength(4));
+      expect(created.first.newJson, contains('recurring_due_date'));
+    });
+
+    test('running again creates nothing, also after a deletion', () async {
+      await recurring.create(rent(start: DateTime(2026, 5, 1)));
+      expect(await recurring.generateDue(), 2);
+      expect(await recurring.generateDue(), 0);
+
+      await txns.delete((await rows()).first.id);
+      expect(await recurring.generateDue(), 0);
+      expect(await rows(), hasLength(1));
+    });
+
+    test('creates nothing after the end date', () async {
+      await recurring.create(
+        rent(start: DateTime(2026, 1, 10), end: DateTime(2026, 3, 10)),
+      );
+      expect(await recurring.generateDue(), 3);
+      expect((await dueDates()).last, '2026-03-10');
+    });
+
+    test('counts in balances, month totals and editing keeps it', () async {
+      await recurring.create(rent(start: DateTime(2026, 6, 1), amount: 3000));
+      await recurring.generateDue();
+
+      expect(await txns.balanceOf(fx.wallet), 10000 - 3000);
+      final totals = await txns.watchMonthTotals(clock).first;
+      expect(totals.expenseCentavos, 3000);
+      final row = (await rows()).single;
+      await txns.update(row.id, fx.expense(amount: 2000, slug: 'rent'));
+      final edited = (await rows()).single;
+      expect(edited.isAutoGenerated, isTrue);
+      expect(edited.recurringDueDate, '2026-06-01');
+    });
+
+    test('is ignored by the duplicate warning and the form memory', () async {
+      await recurring.create(rent(start: DateTime(2026, 6, 15)));
+      await recurring.generateDue();
+
+      expect(
+        await txns.looksDuplicate(
+          amountCentavos: 500000,
+          accountId: fx.wallet,
+          categoryId: fx.category('rent'),
+        ),
+        isFalse,
+      );
+      expect(await txns.lastUsed('last_account'), isNull);
+    });
+
+    test('the database refuses a second entry for one due date', () async {
+      final id = await recurring.create(rent(start: DateTime(2026, 6, 1)));
+      await recurring.generateDue();
+
+      await expectLater(
+        txns.create(
+          fx.expense(slug: 'rent'),
+          recurring: (scheduleId: id, dueDate: '2026-06-01'),
+        ),
+        throwsA(anything),
+      );
+      expect(await rows(), hasLength(1));
+    });
+
+    test(
+      'two connections at once make no duplicates',
+      () async {
+        // 166 days, so the two really overlap.
+        await recurring.create(
+          rent(start: DateTime(2026, 1, 1), frequency: Frequency.daily),
+        );
+        final key = (await store.keys.read())!;
+        final path = store.file.path;
+        final now = clock;
+
+        final created = await Future.wait([
+          _generateInIsolate(path, key, now),
+          _generateInIsolate(path, key, now),
+        ]);
+
+        expect(created[0] + created[1], 166);
+        final dates = await dueDates();
+        expect(dates, hasLength(166));
+        expect(dates.toSet(), hasLength(166));
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
+  });
+
+  group('skip, change one, end', () {
+    late int id;
+
+    setUp(() async => id = await recurring.create(rent()));
+
+    test('a skipped occurrence is never generated', () async {
+      await recurring.skip(id, DateTime(2026, 8, 1));
+      clock = DateTime(2026, 9, 1, 8);
+      await recurring.generateDue();
+
+      expect(await dueDates(), ['2026-07-01', '2026-09-01']);
+      expect(
+        (await audits()).any((a) => a.entityType == 'recurring_exception'),
+        isTrue,
+      );
+    });
+
+    test('restoring a skip brings the occurrence back', () async {
+      await recurring.skip(id, DateTime(2026, 7, 1));
+      expect((await view(id)).nextDue, DateTime.utc(2026, 8, 1));
+      await recurring.restore(id, DateTime(2026, 7, 1));
+      expect((await view(id)).nextDue, DateTime.utc(2026, 7, 1));
+    });
+
+    test('a changed occurrence affects only that one', () async {
+      await recurring.editOccurrence(
+        id,
+        DateTime(2026, 8, 1),
+        amountCentavos: 1234,
+        categoryId: fx.category('utilities'),
+        note: 'with repairs',
+      );
+      clock = DateTime(2026, 9, 1, 8);
+      await recurring.generateDue();
+
+      final byDate = {for (final t in await rows()) t.recurringDueDate: t};
+      expect(byDate['2026-08-01']!.amountCentavos, 1234);
+      expect(byDate['2026-08-01']!.categoryId, fx.category('utilities'));
+      expect(byDate['2026-08-01']!.note, 'with repairs');
+      expect(byDate['2026-07-01']!.amountCentavos, 500000);
+      expect(byDate['2026-09-01']!.amountCentavos, 500000);
+    });
+
+    test('only upcoming occurrences can be acted on', () async {
+      await expectLater(
+        recurring.skip(id, DateTime(2026, 7, 2)),
+        throwsStateError,
+      );
+      clock = DateTime(2026, 7, 2);
+      await recurring.generateDue();
+      await expectLater(
+        recurring.skip(id, DateTime(2026, 7, 1)),
+        throwsStateError,
+      );
+    });
+
+    test('ending records what is due, then nothing', () async {
+      clock = DateTime(2026, 7, 5);
+      await recurring.end(id);
+      clock = DateTime(2026, 12, 1);
+      await recurring.generateDue();
+
+      expect(await dueDates(), ['2026-07-01']);
+      expect((await recurring.get(id)).endedAt, isNotNull);
+      expect((await view(id)).nextDue, isNull);
+    });
+
+    test('an edited schedule changes future occurrences only', () async {
+      clock = DateTime(2026, 8, 10);
+      // Moving the start back must not create entries in the past.
+      await recurring.update(
+        id,
+        rent(start: DateTime(2026, 1, 5), amount: 700000),
+      );
+      await recurring.generateDue();
+
+      expect(await dueDates(), ['2026-07-01', '2026-08-01']);
+      expect((await rows()).map((t) => t.amountCentavos), everyElement(500000));
+      expect((await view(id)).nextDue, DateTime.utc(2026, 9, 5));
+      clock = DateTime(2026, 9, 5);
+      expect(await recurring.generateDue(), 1);
+      expect((await rows()).last.amountCentavos, 700000);
+    });
+  });
+
+  group('reminders', () {
+    test('are set N days before at 9:00 for the next 60 days', () async {
+      final id = await recurring.create(
+        rent(reminder: 3, frequency: Frequency.weekly),
+      );
+      await reminders.sync();
+
+      final times = notifications.pending.values.map((n) => n.when).toList()
+        ..sort();
+      expect(times.first, DateTime(2026, 6, 28, 9));
+      // Weekly from 1 July up to 14 August.
+      expect(times, hasLength(7));
+      final first =
+          notifications.pending[reminderId(id, DateTime(2026, 7, 1))]!;
+      expect(first.title, 'Upcoming: Landlord');
+      expect(first.body, '₱5,000.00 due Jul 1, 2026');
+    });
+
+    test('syncing again adds no duplicates', () async {
+      await recurring.create(rent(reminder: 1));
+      await reminders.sync();
+      final ids = notifications.pending.keys.toSet();
+      await reminders.sync();
+      await ReminderScheduler(db, notifications).sync();
+
+      expect(notifications.pending.keys.toSet(), ids);
+    });
+
+    test('follow a skip, an edit and the end of a schedule', () async {
+      final id = await recurring.create(rent(reminder: 2));
+      await reminders.sync();
+      final july = reminderId(id, DateTime(2026, 7, 1));
+      final august = reminderId(id, DateTime(2026, 8, 1));
+      expect(notifications.pending.keys, containsAll([july, august]));
+
+      await recurring.skip(id, DateTime(2026, 7, 1));
+      await reminders.sync();
+      expect(notifications.pending.keys, [august]);
+
+      await recurring.update(
+        id,
+        rent(reminder: 2, start: DateTime(2026, 7, 3)),
+      );
+      await reminders.sync();
+      expect(notifications.pending.keys, isNot(contains(august)));
+      expect(
+        notifications.pending.keys,
+        contains(reminderId(id, DateTime(2026, 7, 3))),
+      );
+
+      await recurring.end(id);
+      await reminders.sync();
+      expect(notifications.pending, isEmpty);
+    });
+
+    test('a refused permission schedules nothing until allowed', () async {
+      await recurring.create(rent(reminder: 2));
+      await reminders.sync();
+      notifications.granted = false;
+
+      expect(await reminders.requestPermission(), isFalse);
+      expect(await reminders.watchBlocked().first, isTrue);
+      expect(notifications.pending, isEmpty);
+
+      notifications.granted = true;
+      expect(await reminders.requestPermission(), isTrue);
+      expect(await reminders.watchBlocked().first, isFalse);
+      expect(notifications.pending, isNotEmpty);
+    });
+
+    test('use the chosen formats', () async {
+      await SettingsService(db).setDateStyle(DateStyle.iso);
+      await recurring.create(rent(reminder: 2));
+      await reminders.sync();
+      expect(notifications.pending.values.first.body, endsWith('2026-07-01'));
+    });
+  });
+
+  group('background job', () {
+    Future<bool> run([DatabaseStore? with_]) =>
+        runRecurringTask(with_ ?? store, notifications);
+
+    test(
+      'records what is due and sets reminders, needing only the key',
+      () async {
+        await recurring.create(rent(start: DateTime(2026, 6, 1), reminder: 2));
+
+        expect(await run(), isTrue);
+        expect(await rows(), hasLength(1));
+        expect(notifications.pending, isNotEmpty);
+      },
+    );
+
+    test('asks for a retry when the database cannot be opened', () async {
+      final broken = DatabaseStore(file: store.file, keys: MemoryKeyStore());
+      await broken.keys.write('00' * 32);
+
+      expect(await run(broken), isFalse);
+      expect(notifications.pending, isEmpty);
+    });
+
+    test('a failure leaves no partial rows and can be retried', () async {
+      await recurring.create(rent(start: DateTime(2026, 6, 1)));
+      await db.customStatement(
+        'CREATE TRIGGER fail_audit BEFORE INSERT ON audit_log '
+        "BEGIN SELECT RAISE(ABORT, 'boom'); END",
+      );
+
+      expect(await run(), isFalse);
+      expect(await rows(), isEmpty);
+      expect(await db.select(db.recurringExceptions).get(), isEmpty);
+
+      await db.customStatement('DROP TRIGGER fail_audit');
+      expect(await run(), isTrue);
+      expect(await rows(), hasLength(1));
+    });
+
+    test('does not create a database after an erase', () async {
+      final gone = temporaryStore();
+
+      expect(await run(gone), isTrue);
+      expect(gone.file.existsSync(), isFalse);
+    });
+  });
+
+  group('deleting what a schedule uses', () {
+    test('an account needs a replacement', () async {
+      final bank = await fx.bank();
+      final id = await recurring.create(rent(account: bank));
+      final accounts = AccountService(db);
+
+      await expectLater(accounts.delete(bank), throwsA(isA<AccountInUse>()));
+      await accounts.delete(bank, reassignTo: fx.wallet);
+      expect((await recurring.get(id)).accountId, fx.wallet);
+    });
+
+    test('a category needs a replacement, also for changed dates', () async {
+      final id = await recurring.create(rent());
+      await recurring.editOccurrence(
+        id,
+        DateTime(2026, 7, 1),
+        amountCentavos: 1,
+        categoryId: fx.category('utilities'),
+      );
+      final categories = CategoryService(db);
+
+      await expectLater(
+        categories.delete(fx.category('utilities')),
+        throwsA(isA<CategoryInUse>()),
+      );
+      await categories.delete(
+        fx.category('utilities'),
+        reassignTo: fx.category('food'),
+      );
+      await categories.delete(
+        fx.category('rent'),
+        reassignTo: fx.category('food'),
+      );
+      expect((await recurring.get(id)).categoryId, fx.category('food'));
+    });
+  });
+}

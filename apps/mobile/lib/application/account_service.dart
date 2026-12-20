@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../data/database.dart';
 import 'goal_service.dart';
+import 'recurring_service.dart';
 import 'transaction_service.dart';
 
 enum AccountType { cash, bank, ewallet, creditCard, savings }
@@ -91,6 +92,14 @@ class AccountService {
       await transactions.reassignAccount(id, reassignTo);
     }
     await GoalService(db).moveAccountLink(id, reassignTo);
+    final recurring = RecurringService(db);
+    if (await recurring.countForAccount(id) > 0) {
+      if (reassignTo == null) throw AccountInUse();
+      if (reassignTo == id || (await _get(reassignTo)).archivedAt != null) {
+        throw ArgumentError('choose another active account');
+      }
+      await recurring.reassignAccount(id, reassignTo);
+    }
     await db.runMutation('delete', 'account', () async {
       final old = await _get(id);
       await (db.delete(db.accounts)..where((a) => a.id.equals(id))).go();
