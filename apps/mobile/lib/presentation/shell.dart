@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import 'screens/goals_screens.dart';
 import 'screens/home_screen.dart';
 import 'screens/more_screen.dart';
 import 'screens/transactions_screen.dart';
@@ -75,7 +76,7 @@ class _HomeShellState extends State<HomeShell> {
           0 => HomeScreen(onSeeAll: () => setState(() => _index = 1)),
           1 => const TransactionsScreen(),
           2 => ComingSoonScreen(title: l10n.pwBudgets),
-          3 => ComingSoonScreen(title: l10n.pwGoals),
+          3 => const GoalsScreen(),
           _ => const MoreScreen(),
         },
       ),

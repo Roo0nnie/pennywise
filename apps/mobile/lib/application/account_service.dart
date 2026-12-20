@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../data/database.dart';
+import 'goal_service.dart';
 import 'transaction_service.dart';
 
 enum AccountType { cash, bank, ewallet, creditCard, savings }
@@ -89,6 +90,7 @@ class AccountService {
       }
       await transactions.reassignAccount(id, reassignTo);
     }
+    await GoalService(db).moveAccountLink(id, reassignTo);
     await db.runMutation('delete', 'account', () async {
       final old = await _get(id);
       await (db.delete(db.accounts)..where((a) => a.id.equals(id))).go();
