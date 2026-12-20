@@ -127,6 +127,10 @@ class PeriodTotals {
 /// A reassignment would put both legs of a transfer on one account.
 class TransferConflict implements Exception {}
 
+/// The transfer belongs to a goal entry, so changing it here would leave the
+/// goal and the account disagreeing.
+class GoalTransferLocked implements Exception {}
+
 /// The only writer of `txn`, `txn_split`, `tag` and `txn_tag`.
 class TransactionService {
   TransactionService(this.db);
@@ -204,6 +208,7 @@ class TransactionService {
   /// Deleting one leg of a transfer deletes both.
   Future<void> delete(int id) => db.runMutation('delete', 'txn', () async {
     final row = await _get(id);
+    if (row.transferGroupId case final group?) await _checkNotGoal(group);
     final ids = row.transferGroupId == null
         ? [id]
         : [for (final leg in await _legs(row.transferGroupId!)) leg.id];
@@ -252,6 +257,7 @@ class TransactionService {
   Future<void> updateTransfer(String group, TransferDraft draft) {
     _checkTransfer(draft);
     return db.runMutation('update', 'transfer', () async {
+      await _checkNotGoal(group);
       final legs = await _legs(group);
       final before = await _snapshot(legs.first.id);
       for (final leg in legs) {
@@ -274,6 +280,13 @@ class TransactionService {
         after: _transferValues(draft),
       );
     });
+  }
+
+  Future<void> _checkNotGoal(String group) async {
+    final entries = await (db.select(
+      db.goalEntries,
+    )..where((e) => e.transferGroupId.equals(group))).get();
+    if (entries.isNotEmpty) throw GoalTransferLocked();
   }
 
   Future<int> balanceOf(int accountId) async {

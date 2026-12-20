@@ -226,6 +226,13 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
           await service.create(draft);
         }
       }
+    } on GoalTransferLocked {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.pwGoalTransferLocked)),
+      );
+      return;
     } catch (_) {
       // Nothing was saved; the details stay out of the logs.
       if (!mounted) return;
@@ -248,7 +255,16 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
     )) {
       return;
     }
-    await ref.read(transactionServiceProvider).delete(widget.editId!);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(transactionServiceProvider).delete(widget.editId!);
+    } on GoalTransferLocked {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.pwGoalTransferLocked)),
+      );
+      return;
+    }
     if (mounted) Navigator.of(context).pop();
   }
 

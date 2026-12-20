@@ -1025,5 +1025,7 @@
   "pwRecNotifyBody": "{amount} due {date}",
   "@pwRecNotifyBody": {"description": "Penny Wise recurring: NotifyBody", "placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}},
   "pwRecAuto": "Auto-generated",
-  "@pwRecAuto": {"description": "Penny Wise recurring: Auto"}
+  "@pwRecAuto": {"description": "Penny Wise recurring: Auto"},
+  "pwGoalTransferLocked": "This transfer belongs to a savings goal. Record a withdrawal or contribution on the goal instead.",
+  "@pwGoalTransferLocked": {"description": "Shown when a goal's transfer is edited or deleted from Transactions."}
 }
