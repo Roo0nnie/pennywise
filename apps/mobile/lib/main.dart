@@ -1,21 +1,18 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
-import 'data/database_store.dart';
+import 'application/providers.dart';
+import 'platform/recurring_worker.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final directory = await getApplicationSupportDirectory();
+  const jobs = WorkmanagerJobs();
   runApp(
     PennyWiseApp(
-      store: DatabaseStore(
-        file: File(p.join(directory.path, 'pennywise.db')),
-        keys: const SecureKeyStore(),
+      store: await openStore(
+        onErase: [jobs.cancel, recurringNotifications().cancelAll],
       ),
+      overrides: [recurringJobsProvider.overrideWithValue(jobs)],
     ),
   );
 }

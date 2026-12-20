@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import 'recurring_startup.dart';
 import 'screens/home_screen.dart';
 import 'screens/more_screen.dart';
 import 'screens/transactions_screen.dart';
@@ -19,7 +20,10 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      RecurringStartup(child: _shell(context));
+
+  Widget _shell(BuildContext context) {
     final l10n = context.l10n;
     final items = [
       (Icons.home_rounded, l10n.pwHome),

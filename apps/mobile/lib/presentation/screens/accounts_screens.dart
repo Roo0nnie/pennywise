@@ -89,7 +89,9 @@ class AccountScreen extends ConsumerWidget {
   ) async {
     final l10n = context.l10n;
     final service = ref.read(accountServiceProvider);
-    final used = await ref.read(transactionServiceProvider).countForAccount(id);
+    final used =
+        await ref.read(transactionServiceProvider).countForAccount(id) +
+        await ref.read(recurringServiceProvider).countForAccount(id);
     if (!context.mounted) return;
     int? target;
     if (used == 0) {

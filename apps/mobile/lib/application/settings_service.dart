@@ -50,6 +50,17 @@ class SettingsService {
     return _set('first_day_of_week', '$weekday');
   }
 
+  /// App bookkeeping the user never edits, so it is not audited.
+  Future<String?> state(String key) async => (await (db.select(
+    db.appSettings,
+  )..where((s) => s.key.equals(key))).getSingleOrNull())?.value;
+
+  Future<void> setState(String key, String value) => db
+      .into(db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(key: key, value: value),
+      );
+
   Future<void> _set(String key, String value) =>
       db.runMutation('settings', 'setting', () async {
         final old = await (db.select(

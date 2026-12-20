@@ -182,9 +182,11 @@ class _CategoryEditState extends ConsumerState<CategoryEditScreen> {
   Future<void> _delete(CategoryRow category, List<CategoryRow> all) async {
     final l10n = context.l10n;
     final service = ref.read(categoryServiceProvider);
-    final used = await ref
-        .read(transactionServiceProvider)
-        .countForCategory(category.id);
+    final used =
+        await ref
+            .read(transactionServiceProvider)
+            .countForCategory(category.id) +
+        await ref.read(recurringServiceProvider).countForCategory(category.id);
     if (!mounted) return;
     if (all.any((c) => c.parentId == category.id)) {
       pwMessage(context, l10n.pwHasSubcategories);

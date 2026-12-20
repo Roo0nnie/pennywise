@@ -6,6 +6,9 @@ import '../platform/notifications.dart';
 import 'account_service.dart';
 import 'category_service.dart';
 import 'profile_service.dart';
+import 'recurring_jobs.dart';
+import 'recurring_service.dart';
+import 'reminder_scheduler.dart';
 import 'settings_service.dart';
 import 'transaction_service.dart';
 
@@ -73,4 +76,28 @@ final monthTotalsProvider = StreamProvider(
 /// Overridden in `main.dart` with the Android implementation.
 final notificationServiceProvider = Provider<NotificationService>(
   (ref) => const SilentNotificationService(),
+);
+
+// Recurring and bill reminders.
+final recurringServiceProvider = Provider(
+  (ref) => RecurringService(ref.watch(databaseProvider)),
+);
+final schedulesProvider = StreamProvider(
+  (ref) => ref.watch(recurringServiceProvider).watch(),
+);
+final reminderSchedulerProvider = Provider(
+  (ref) => ReminderScheduler(
+    ref.watch(databaseProvider),
+    ref.watch(notificationServiceProvider),
+  ),
+);
+
+/// True when the user refused notifications, so reminders will not fire.
+final remindersBlockedProvider = StreamProvider(
+  (ref) => ref.watch(reminderSchedulerProvider).watchBlocked(),
+);
+
+/// Overridden in `main.dart` with the WorkManager implementation.
+final recurringJobsProvider = Provider<RecurringJobs>(
+  (ref) => const NoRecurringJobs(),
 );
