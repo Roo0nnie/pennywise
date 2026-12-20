@@ -6,7 +6,9 @@ import '../../application/providers.dart';
 import '../../application/settings_service.dart';
 import '../../domain/formats.dart';
 import '../../l10n/l10n.dart';
+import '../data_settings.dart';
 import '../lock/security_settings.dart';
+import '../notification_settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
@@ -70,6 +72,7 @@ class SettingsScreen extends ConsumerWidget {
       child: PwList(
         children: [
           PwHeader(l10n.pwSettings),
+          const DatabaseSizeWarning(),
           section(l10n.pwProfile, [
             PwSurface(
               onTap: () => pwPush(context, const UsernameScreen()),
@@ -104,11 +107,15 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ]),
           section(l10n.pwSecurity, const [SecuritySettings()]),
-          section(l10n.pwNotifications, const []),
-          section(l10n.pwData, [Text(l10n.pwDataLossNotice)]),
+          section(l10n.pwNotifications, const [NotificationSettings()]),
+          section(l10n.pwData, const [DeviceOnlyCard(), DataSettingsLinks()]),
           section(l10n.pwAbout, [
             Text(
               l10n.pwSchemaVersion(ref.watch(databaseProvider).schemaVersion),
+            ),
+            PwSurface(
+              onTap: () => pwPush(context, const DiagnosticsScreen()),
+              child: Text(l10n.pwInsDiagnostics),
             ),
           ]),
         ],

@@ -1,8 +1,10 @@
 import '../data/database.dart';
 import '../data/database_store.dart';
 import '../platform/notifications.dart';
+import 'gated_notifications.dart';
 import 'recurring_service.dart';
 import 'reminder_scheduler.dart';
+import 'settings_service.dart';
 
 /// The background job. An interface so tests can replace WorkManager.
 abstract interface class RecurringJobs {
@@ -34,7 +36,11 @@ Future<bool> runRecurringTask(
   try {
     db = await store.open();
     await RecurringService(db).generateDue();
-    await ReminderScheduler(db, notifications).sync();
+    final settings = SettingsService(db);
+    await ReminderScheduler(
+      db,
+      GatedNotificationService(notifications, settings.notificationPrefs),
+    ).sync();
     return true;
   } catch (_) {
     // The details may hold financial data, so they are not logged.

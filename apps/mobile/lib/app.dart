@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import 'application/data_management.dart';
 import 'application/providers.dart';
 import 'application/settings_service.dart';
 import 'data/database.dart';
@@ -42,6 +45,25 @@ class _PennyWiseAppState extends State<PennyWiseApp> {
     });
   }
 
+  /// Settings → Erase all data. The screens go first, so that nothing is
+  /// reading while the connection closes; then the files and key are removed
+  /// and a fresh database opens on onboarding.
+  Future<void> _eraseAll(AppDatabase db) async {
+    final next = Completer<AppDatabase>();
+    setState(() {
+      _database = next.future;
+    });
+    await WidgetsBinding.instance.endOfFrame;
+    try {
+      await db.close();
+      await widget.store.erase();
+      next.complete(widget.store.open());
+    } catch (error) {
+      next.completeError(error);
+      rethrow;
+    }
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder(
     future: _database,
@@ -62,6 +84,8 @@ class _PennyWiseAppState extends State<PennyWiseApp> {
         key: ValueKey(db),
         overrides: [
           databaseProvider.overrideWithValue(db),
+          databaseFileProvider.overrideWithValue(widget.store.file),
+          eraseAllProvider.overrideWithValue(() => _eraseAll(db)),
           ...widget.overrides,
         ],
         child: Consumer(

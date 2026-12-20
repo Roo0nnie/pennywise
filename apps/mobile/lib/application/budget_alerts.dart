@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import '../data/app_log.dart';
 import '../platform/notifications.dart';
 import 'budget_service.dart';
+import 'gated_notifications.dart';
 
 /// Notification ids of budgets. Each budget owns two, from this base up.
 const budgetNotificationBase = 1000000;
@@ -34,12 +35,17 @@ class BudgetAlerts {
       for (final alert in await budgets.evaluateAlerts()) {
         final id = alert.progress.row.id;
         final (title, body) = await text(alert);
-        await notifications.show(
-          id: budgetNotificationId(id, exceeded: alert.exceeded),
-          title: title,
-          body: body,
-          payload: '$budgetPayloadPrefix$id',
-        );
+        try {
+          await notifications.show(
+            id: budgetNotificationId(id, exceeded: alert.exceeded),
+            title: title,
+            body: body,
+            payload: '$budgetPayloadPrefix$id',
+          );
+        } on NotificationSuppressed {
+          // Budget alerts are switched off. The flag stays set, so turning
+          // them on again does not replay old alerts.
+        }
       }
     } catch (error) {
       // A failed notice must not break the app; the save already committed.

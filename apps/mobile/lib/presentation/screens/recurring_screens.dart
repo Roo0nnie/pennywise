@@ -260,7 +260,10 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
   late DateTime? _end = _old?.endDate == null
       ? null
       : parseDateKey(_old!.endDate!);
-  late int _reminder = _old?.reminderDaysBefore ?? 0;
+  late int _reminder =
+      _old?.reminderDaysBefore ??
+      ref.read(preferencesProvider).value?.notifications.defaultLeadDays ??
+      0;
   late final _payee = TextEditingController(text: _old?.payee);
   late final _note = TextEditingController(text: _old?.note);
   late final _interval = TextEditingController(text: '${_old?.intervalN ?? 2}');

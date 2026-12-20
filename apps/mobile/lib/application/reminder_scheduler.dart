@@ -59,10 +59,14 @@ class ReminderScheduler {
   Future<void> _sync() async {
     final now = db.now();
     final wanted = <int, ({DateTime when, String title, String body})>{};
-    if (await _settings.state(_blockedKey) != '1') {
+    // Switched off or refused: nothing is wanted, so pending ones are
+    // cancelled below.
+    final preferences = await _settings.watch().first;
+    if (await _settings.state(_blockedKey) != '1' &&
+        preferences.notifications.bills) {
       final recurring = RecurringService(db);
       final l10n = lookupAppLocalizations(const Locale('en'));
-      final formats = (await _settings.watch().first).formats;
+      final formats = preferences.formats;
       final found = <(int, DateTime, String, String)>[];
       for (final view in await recurring.list(count: 1)) {
         final days = view.row.reminderDaysBefore;

@@ -1,12 +1,34 @@
 import '../data/database.dart';
 import '../domain/formats.dart';
 
+/// Which notifications the user wants (ST-4).
+class NotificationPrefs {
+  const NotificationPrefs({
+    this.budgets = true,
+    this.bills = true,
+    this.goals = true,
+    this.defaultLeadDays,
+  });
+
+  final bool budgets;
+  final bool bills;
+  final bool goals;
+
+  /// Reminder that a new recurring schedule starts with, 1 to 7 days before
+  /// the due date. Null: new schedules have no reminder until the user adds
+  /// one.
+  final int? defaultLeadDays;
+}
+
 class Preferences {
   const Preferences({
     this.theme = ThemeChoice.system,
     this.formats = const AppFormats(),
     this.monthStartDay = 1,
+    this.notifications = const NotificationPrefs(),
   });
+
+  final NotificationPrefs notifications;
 
   final ThemeChoice theme;
   final AppFormats formats;
@@ -42,7 +64,14 @@ class SettingsService {
     T pick<T extends Enum>(List<T> all, String key, T fallback) =>
         all.where((v) => v.name == values[key]).firstOrNull ?? fallback;
     final startDay = int.tryParse(values['month_start_day'] ?? '') ?? 1;
+    final lead = int.tryParse(values['reminder_default_days'] ?? '');
     return Preferences(
+      notifications: NotificationPrefs(
+        budgets: values['notify_budget'] != 'off',
+        bills: values['notify_bills'] != 'off',
+        goals: values['notify_goal'] != 'off',
+        defaultLeadDays: lead != null && lead >= 1 && lead <= 7 ? lead : null,
+      ),
       monthStartDay: startDay >= 1 && startDay <= 28 ? startDay : 1,
       theme: pick(ThemeChoice.values, 'theme', ThemeChoice.system),
       formats: AppFormats(
@@ -57,6 +86,23 @@ class SettingsService {
       ),
     );
   });
+
+  Future<NotificationPrefs> notificationPrefs() async =>
+      (await watch().first).notifications;
+
+  Future<void> setNotifyBudgets(bool on) => _set('notify_budget', _onOff(on));
+
+  Future<void> setNotifyBills(bool on) => _set('notify_bills', _onOff(on));
+
+  Future<void> setNotifyGoals(bool on) => _set('notify_goal', _onOff(on));
+
+  /// 1 to 7 days, or null for no default reminder.
+  Future<void> setDefaultReminderDays(int? days) {
+    if (days != null && (days < 1 || days > 7)) {
+      throw ArgumentError('not a lead time');
+    }
+    return _set('reminder_default_days', days == null ? 'none' : '$days');
+  }
 
   Future<void> setTheme(ThemeChoice value) => _set('theme', value.name);
 
