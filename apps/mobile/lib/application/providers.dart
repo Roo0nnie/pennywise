@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/database.dart';
 import '../platform/file_exporter.dart';
+import '../platform/notifications.dart';
 import 'account_service.dart';
 import 'category_service.dart';
 import 'profile_service.dart';
@@ -67,4 +68,9 @@ final monthTotalsProvider = StreamProvider(
   (ref) => ref
       .watch(transactionServiceProvider)
       .watchMonthTotals(ref.watch(databaseProvider).now()),
+);
+
+/// Overridden in `main.dart` with the Android implementation.
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => const SilentNotificationService(),
 );
