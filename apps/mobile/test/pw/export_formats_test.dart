@@ -26,7 +26,11 @@ ReportData sample({int rows = 2}) => ReportData(
   columns: const ['Date', 'Payee', 'Amount'],
   rows: [
     for (var i = 0; i < rows; i++)
-      [DateTime(2026, 1, 1 + i % 28), i == 0 ? '=1+1' : 'Shop $i', Amount(1250)],
+      [
+        DateTime(2026, 1, 1 + i % 28),
+        i == 0 ? '=1+1' : 'Shop $i',
+        Amount(1250),
+      ],
   ],
 );
 
@@ -41,7 +45,9 @@ void main() {
   group('JSON', () {
     test('meta, data, amounts in centavos and formatted', () {
       final json =
-          jsonDecode(utf8.decode(const JsonExporter().export(sample(), formats)))
+          jsonDecode(
+                utf8.decode(const JsonExporter().export(sample(), formats)),
+              )
               as Map<String, Object?>;
       final meta = json['meta'] as Map<String, Object?>;
       expect(meta['app'], 'Penny Wise');
@@ -73,10 +79,9 @@ void main() {
 
   group('Excel', () {
     test('typed cells, header and guarded text', () {
-      final bytes = const XlsxExporter(userLabel: 'User').export(
-        sample(),
-        formats,
-      );
+      final bytes = const XlsxExporter(
+        userLabel: 'User',
+      ).export(sample(), formats);
       final sheet = Excel.decodeBytes(bytes).tables.values.first;
       expect(sheet.rows[0][0]?.value.toString(), 'Sample');
       expect(sheet.rows[1][1]?.value.toString(), 'Alex');

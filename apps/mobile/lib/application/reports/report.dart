@@ -98,6 +98,7 @@ abstract interface class ReportDefinition {
 abstract interface class Exporter {
   String get extension;
   String get mimeType;
+
   /// May be slow for a big report: run it with `runExport`.
   FutureOr<List<int>> export(ReportData data, AppFormats formats);
 }

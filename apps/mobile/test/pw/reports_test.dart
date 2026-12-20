@@ -24,8 +24,6 @@ import 'package:mobile/data/database.dart';
 import 'package:mobile/data/database_store.dart';
 import 'package:mobile/domain/formats.dart';
 import 'package:mobile/domain/goal_projection.dart';
-import 'package:mobile/domain/period.dart';
-import 'package:mobile/domain/recurrence.dart' show Frequency;
 import 'package:mobile/l10n/l10n.dart';
 
 import 'support.dart';
@@ -76,8 +74,10 @@ void main() {
   /// Every format must produce a file that reads back.
   Future<void> expectAllFormats(ReportData data) async {
     final stamped = data.stamped(clock);
-    expect(utf8.decode(const CsvExporter().export(stamped, formats)),
-        contains(data.title));
+    expect(
+      utf8.decode(const CsvExporter().export(stamped, formats)),
+      contains(data.title),
+    );
     final json = jsonDecode(
       utf8.decode(const JsonExporter().export(stamped, formats)),
     );
@@ -127,9 +127,7 @@ void main() {
       );
 
       // The dashboard agrees for the same period.
-      final totals = await txns
-          .watchMonthTotals(clock)
-          .first;
+      final totals = await txns.watchMonthTotals(clock).first;
       expect(totals.incomeCentavos, 100000);
       expect(totals.expenseCentavos, 8000);
 
@@ -182,10 +180,14 @@ void main() {
       expect(row[5], '120%');
       expect(row[6], 'Exceeded');
       final stamped = data.stamped(clock);
-      expect(utf8.decode(const CsvExporter().export(stamped, formats)),
-          contains('Exceeded'));
-      expect(utf8.decode(const JsonExporter().export(stamped, formats)),
-          contains('"status":"Exceeded"'));
+      expect(
+        utf8.decode(const CsvExporter().export(stamped, formats)),
+        contains('Exceeded'),
+      );
+      expect(
+        utf8.decode(const JsonExporter().export(stamped, formats)),
+        contains('"status":"Exceeded"'),
+      );
       await expectAllFormats(data);
     });
 
@@ -301,63 +303,63 @@ void main() {
   });
 
   group('RP-8 account balances', () {
-    test('closing equals the derived balance; transfers stay on accounts',
-        () async {
-      final bank = await fx.bank();
-      await txns.create(income(50000, DateTime(2026, 5, 10)));
-      await txns.create(fx.expense(amount: 2000, at: DateTime(2026, 6, 2)));
-      await txns.createTransfer(
-        TransferDraft(
-          fromAccountId: fx.wallet,
-          toAccountId: bank,
-          amountCentavos: 7000,
-          occurredAt: DateTime(2026, 6, 3),
-        ),
-      );
-      await txns.reconcile(fx.wallet, 20000);
+    test(
+      'closing equals the derived balance; transfers stay on accounts',
+      () async {
+        final bank = await fx.bank();
+        await txns.create(income(50000, DateTime(2026, 5, 10)));
+        await txns.create(fx.expense(amount: 2000, at: DateTime(2026, 6, 2)));
+        await txns.createTransfer(
+          TransferDraft(
+            fromAccountId: fx.wallet,
+            toAccountId: bank,
+            amountCentavos: 7000,
+            occurredAt: DateTime(2026, 6, 3),
+          ),
+        );
+        await txns.reconcile(fx.wallet, 20000);
 
-      final all = await AccountBalanceSummary(env).build(const ReportFilter());
-      final wallet = all.rows.firstWhere((r) => r[0] == 'Wallet');
-      expect((wallet[1] as Amount).centavos, 10000);
-      expect((wallet[5] as Amount).centavos, await txns.balanceOf(fx.wallet));
-      expect((wallet[5] as Amount).centavos, 20000);
-      final total = all.rows.last;
-      expect(total[0], 'Total');
+        final all = await AccountBalanceSummary(
+          env,
+        ).build(const ReportFilter());
+        final wallet = all.rows.firstWhere((r) => r[0] == 'Wallet');
+        expect((wallet[1] as Amount).centavos, 10000);
+        expect((wallet[5] as Amount).centavos, await txns.balanceOf(fx.wallet));
+        expect((wallet[5] as Amount).centavos, 20000);
+        final total = all.rows.last;
+        expect(total[0], 'Total');
 
-      final june = await AccountBalanceSummary(env).build(
-        ReportFilter(from: DateTime(2026, 6, 1), to: DateTime(2026, 6, 30)),
-      );
-      final w = june.rows.firstWhere((r) => r[0] == 'Wallet');
-      // Opening: 100.00 + 500.00 in May.
-      expect((w[1] as Amount).centavos, 60000);
-      expect((w[2] as Amount).centavos, 0);
-      // The expense and the transfer out.
-      expect((w[3] as Amount).centavos, 9000);
-      expect((w[4] as Amount).centavos, 20000 - (60000 - 9000));
-      expect((w[5] as Amount).centavos, 20000);
-      final b = june.rows.firstWhere((r) => r[0] == 'Bank');
-      expect((b[2] as Amount).centavos, 7000);
-      expect((b[5] as Amount).centavos, 7000);
+        final june = await AccountBalanceSummary(env).build(
+          ReportFilter(from: DateTime(2026, 6, 1), to: DateTime(2026, 6, 30)),
+        );
+        final w = june.rows.firstWhere((r) => r[0] == 'Wallet');
+        // Opening: 100.00 + 500.00 in May.
+        expect((w[1] as Amount).centavos, 60000);
+        expect((w[2] as Amount).centavos, 0);
+        // The expense and the transfer out.
+        expect((w[3] as Amount).centavos, 9000);
+        expect((w[4] as Amount).centavos, 20000 - (60000 - 9000));
+        expect((w[5] as Amount).centavos, 20000);
+        final b = june.rows.firstWhere((r) => r[0] == 'Bank');
+        expect((b[2] as Amount).centavos, 7000);
+        expect((b[5] as Amount).centavos, 7000);
 
-      final one = await AccountBalanceSummary(env).build(
-        ReportFilter(accountId: bank),
-      );
-      expect(one.rows, hasLength(1));
-      await expectAllFormats(all);
-    });
+        final one = await AccountBalanceSummary(
+          env,
+        ).build(ReportFilter(accountId: bank));
+        expect(one.rows, hasLength(1));
+        await expectAllFormats(all);
+      },
+    );
   });
 
   group('RP-9 spending trend', () {
     test('month over month and top categories', () async {
-      await txns.create(
-        fx.expense(amount: 10000, at: DateTime(2026, 4, 5)),
-      );
+      await txns.create(fx.expense(amount: 10000, at: DateTime(2026, 4, 5)));
       await txns.create(
         fx.expense(amount: 15000, at: DateTime(2026, 5, 5), slug: 'transport'),
       );
-      await txns.create(
-        fx.expense(amount: 12000, at: DateTime(2026, 6, 5)),
-      );
+      await txns.create(fx.expense(amount: 12000, at: DateTime(2026, 6, 5)));
       final data = await SpendingTrend(env).build(const ReportFilter());
       final months = data.rows.where((r) => r[0] == 'Month').toList();
       expect(months.map((r) => r[1]), ['Apr 2026', 'May 2026', 'Jun 2026']);
@@ -378,9 +380,9 @@ void main() {
       await txns.create(
         fx.expense(amount: 9000, at: DateTime(2026, 6, 6), account: bank),
       );
-      final data = await SpendingTrend(env).build(
-        ReportFilter(accountId: bank),
-      );
+      final data = await SpendingTrend(
+        env,
+      ).build(ReportFilter(accountId: bank));
       final month = data.rows.firstWhere((r) => r[0] == 'Month');
       expect((month[2] as Amount).centavos, 9000);
       expect(month[3], '—');
@@ -411,13 +413,17 @@ void main() {
       final rent = await recurring.create(
         draft('Rent', DateTime(2026, 6, 20), reminder: 2),
       );
-      final skipped = await recurring.create(draft('Gym', DateTime(2026, 6, 25)));
+      final skipped = await recurring.create(
+        draft('Gym', DateTime(2026, 6, 25)),
+      );
       await recurring.skip(skipped, DateTime(2026, 6, 25));
       final ended = await recurring.create(draft('Old', DateTime(2026, 6, 22)));
       await recurring.end(ended);
       await recurring.create(draft('Far', DateTime(2026, 8, 1)));
       // The edit changes one occurrence only.
-      final water = await recurring.create(draft('Water', DateTime(2026, 7, 1)));
+      final water = await recurring.create(
+        draft('Water', DateTime(2026, 7, 1)),
+      );
       await recurring.editOccurrence(
         water,
         DateTime(2026, 7, 1),

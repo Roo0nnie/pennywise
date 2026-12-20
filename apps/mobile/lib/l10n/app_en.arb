@@ -1137,7 +1137,7 @@
   "pwRptNew": "New values",
   "@pwRptNew": {"description": "Penny Wise reports: New"},
   "pwRptPageOf": "Page {page} of {pages}",
-  "@pwRptPageOf": {"description": "Penny Wise reports: PageOf", "placeholders": {"page": {"type": "int"}, "pages": {"type": "int"}}},
+  "@pwRptPageOf": {"description": "Penny Wise reports: PageOf", "placeholders": {"page": {"type": "String"}, "pages": {"type": "String"}}},
   "pwRptExportJson": "Export JSON",
   "@pwRptExportJson": {"description": "Penny Wise reports: ExportJson"},
   "pwRptExportExcel": "Export Excel",
@@ -1159,9 +1159,5 @@
   "pwRptPreparing": "Preparing the file…",
   "@pwRptPreparing": {"description": "Penny Wise reports: Preparing"},
   "pwRptChoose": "Reports",
-  "@pwRptChoose": {"description": "Penny Wise reports: Choose"},
-  "pwRptPeriod": "Filters",
-  "@pwRptPeriod": {"description": "Penny Wise reports: Period"},
-  "pwRptRowCount": "{count} rows",
-  "@pwRptRowCount": {"description": "Penny Wise reports: RowCount", "placeholders": {"count": {"type": "int"}}}
+  "@pwRptChoose": {"description": "Penny Wise reports: Choose"}
 }

@@ -11,14 +11,13 @@ class IncomeExpenseStatement implements ReportDefinition {
   @override
   Future<ReportData> build(ReportFilter filter) async {
     final l10n = env.l10n;
-    Future<List<dynamic>> side(String type) => env.queries
-        .byCategory(
-          type,
-          from: filter.from,
-          to: filter.to,
-          accountId: filter.accountId,
-          categoryId: filter.categoryId,
-        );
+    Future<List<dynamic>> side(String type) => env.queries.byCategory(
+      type,
+      from: filter.from,
+      to: filter.to,
+      accountId: filter.accountId,
+      categoryId: filter.categoryId,
+    );
     final income = await side('income');
     final expense = await side('expense');
     int sum(List<dynamic> list) =>

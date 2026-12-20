@@ -64,9 +64,7 @@ class BudgetVsActual implements ReportDefinition {
             Amount(b.limitCentavos),
             Amount(b.spentCentavos),
             Amount(b.remainingCentavos),
-            b.limitCentavos > 0
-                ? '${b.percent}%'
-                : ReportEnv.dash,
+            b.limitCentavos > 0 ? '${b.percent}%' : ReportEnv.dash,
             status(b),
           ],
       ],

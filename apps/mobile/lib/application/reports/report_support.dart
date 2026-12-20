@@ -7,12 +7,9 @@ import 'report_queries.dart';
 
 /// What every report needs besides its own data.
 class ReportEnv {
-  ReportEnv({
-    required this.db,
-    required this.l10n,
-    required this.formats,
-  }) : queries = ReportQueries(db),
-       profiles = ProfileService(db);
+  ReportEnv({required this.db, required this.l10n, required this.formats})
+    : queries = ReportQueries(db),
+      profiles = ProfileService(db);
 
   final AppDatabase db;
   final AppLocalizations l10n;
@@ -26,8 +23,7 @@ class ReportEnv {
   Future<String> username() => profiles.username();
 
   /// "Jan 1, 2026 – Jan 31, 2026", or "All dates".
-  String period(DateTime? from, DateTime? to) =>
-      from == null && to == null
+  String period(DateTime? from, DateTime? to) => from == null && to == null
       ? l10n.pwAllDates
       : '${from == null ? '…' : formats.date(from)} – '
             '${to == null ? '…' : formats.date(to)}';

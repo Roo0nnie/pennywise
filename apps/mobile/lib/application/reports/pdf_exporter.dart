@@ -89,8 +89,8 @@ class PdfExporter implements Exporter {
           ),
         ),
         build: (context) => [
-          for (final (label, value) in data.header)
-            pw.Text('$label: $value', style: const pw.TextStyle(fontSize: 10)),
+          for (final line in [for (final (l, v) in data.header) '$l: $v'])
+            pw.Text(line, style: const pw.TextStyle(fontSize: 10)),
           pw.SizedBox(height: 8),
           pw.TableHelper.fromTextArray(
             headers: data.columns,

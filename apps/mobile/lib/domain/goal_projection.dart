@@ -18,7 +18,9 @@ class GoalProjection {
     if (remaining <= 0 || moves.isEmpty) return null;
     final net = moves.fold<int>(0, (sum, m) => sum + m.centavos);
     if (net <= 0) return null;
-    final first = moves.map((m) => m.date).reduce((a, b) => a.isBefore(b) ? a : b);
+    final first = moves
+        .map((m) => m.date)
+        .reduce((a, b) => a.isBefore(b) ? a : b);
     var months = (today.year - first.year) * 12 + today.month - first.month + 1;
     if (months < 1) months = 1;
     // remaining / (net / months), rounded up to whole months.

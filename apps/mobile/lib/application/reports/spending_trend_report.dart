@@ -23,7 +23,8 @@ class SpendingTrend implements ReportDefinition {
     final resolver = await BudgetService(env.db).resolver();
     final span = await q.expenseSpan();
     final first = filter.from ?? span?.$1;
-    final last = filter.to ?? (span == null ? null : _later(span.$2, env.today));
+    final last =
+        filter.to ?? (span == null ? null : _later(span.$2, env.today));
 
     final rows = <List<Object?>>[];
     if (first != null && last != null && !last.isBefore(dayOf(first))) {
@@ -78,7 +79,9 @@ class SpendingTrend implements ReportDefinition {
       username: await env.username(),
       period: env.period(filter.from ?? first, filter.to ?? last),
       filters: env.filters(filter),
-      header: [(l10n.pwPeriod, env.period(filter.from ?? first, filter.to ?? last))],
+      header: [
+        (l10n.pwPeriod, env.period(filter.from ?? first, filter.to ?? last)),
+      ],
       keys: const ['section', 'name', 'amount', 'change', 'change_percent'],
       columns: [
         l10n.pwRptSection,

@@ -266,8 +266,9 @@ class ReportQueries {
   static bool _isSecretKey(String key) {
     final k = key.toLowerCase();
     return secretKeys.contains(k) ||
-        RegExp(r'(^|[._:-])(pin|pin_hash|salt|secret|password|hash|token)$')
-            .hasMatch(k);
+        RegExp(
+          r'(^|[._:-])(pin|pin_hash|salt|secret|password|hash|token)$',
+        ).hasMatch(k);
   }
 
   /// The JSON text with every secret value replaced, at any depth. A whole

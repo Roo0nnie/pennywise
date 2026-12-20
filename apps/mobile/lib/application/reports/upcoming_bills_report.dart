@@ -21,15 +21,15 @@ class UpcomingBills implements ReportDefinition {
     final today = env.today;
     final end = DateTime(today.year, today.month, today.day + days);
     final accounts = {
-      for (final a in await env.db.select(env.db.accounts).get())
-        a.id: a.name,
+      for (final a in await env.db.select(env.db.accounts).get()) a.id: a.name,
     };
     final categories = {
       for (final c in await env.db.select(env.db.categories).get())
         c.id: c.name,
     };
     final items = <({DateTime date, List<Object?> row})>[];
-    for (final schedule in await env.db.select(env.db.recurringSchedules).get()) {
+    for (final schedule
+        in await env.db.select(env.db.recurringSchedules).get()) {
       if (filter.accountId != null && schedule.accountId != filter.accountId) {
         continue;
       }
@@ -49,9 +49,7 @@ class UpcomingBills implements ReportDefinition {
             accounts[schedule.accountId] ?? '',
             reminder == null
                 ? ReportEnv.dash
-                : f.date(
-                    DateTime(due.year, due.month, due.day - reminder),
-                  ),
+                : f.date(DateTime(due.year, due.month, due.day - reminder)),
           ],
         ));
       }

@@ -57,9 +57,7 @@ class JsonExporter implements Exporter {
     final out = BytesBuilder(copy: false);
     out.add(utf8.encode('{"meta":${jsonEncode(meta)},"data":['));
     for (final (i, row) in data.rows.indexed) {
-      final object = {
-        for (final (c, key) in keys.indexed) key: value(row[c]),
-      };
+      final object = {for (final (c, key) in keys.indexed) key: value(row[c])};
       out.add(utf8.encode('${i == 0 ? '' : ','}${jsonEncode(object)}'));
     }
     out.add(utf8.encode(']}'));
