@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/audit_providers.dart';
+import '../../application/reports/report_catalog.dart';
 import '../../data/database.dart';
 import '../../domain/formats.dart';
 import '../../l10n/l10n.dart';
@@ -197,7 +198,8 @@ class _AuditState extends ConsumerState<AuditScreen> {
               child: Text(l10n.pwInsAuditMore),
             ),
           PwSurface(
-            onTap: () => pwPush(context, const ReportsScreen()),
+            onTap: () =>
+                pwPush(context, const ReportsScreen(initial: ReportKind.audit)),
             child: Text(l10n.pwInsExportReports),
           ),
         ],

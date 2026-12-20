@@ -20,14 +20,17 @@ enum _Format { csv, json, excel, pdf }
 
 /// Every report, with its filters, a preview and the four export formats.
 class ReportsScreen extends ConsumerStatefulWidget {
-  const ReportsScreen({super.key});
+  const ReportsScreen({super.key, this.initial = ReportKind.register});
+
+  /// The report shown first.
+  final ReportKind initial;
 
   @override
   ConsumerState<ReportsScreen> createState() => _ReportsState();
 }
 
 class _ReportsState extends ConsumerState<ReportsScreen> {
-  ReportKind _kind = ReportKind.register;
+  late ReportKind _kind = widget.initial;
   DateTime? _from;
   DateTime? _to;
   int? _account;
