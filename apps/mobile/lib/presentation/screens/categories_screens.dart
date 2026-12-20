@@ -190,6 +190,11 @@ class _CategoryEditState extends ConsumerState<CategoryEditScreen> {
       pwMessage(context, l10n.pwHasSubcategories);
       return;
     }
+    if (await service.hasBudgets(category.id)) {
+      if (mounted) pwMessage(context, l10n.pwBgtCategoryHasBudgets);
+      return;
+    }
+    if (!mounted) return;
     int? target;
     if (used == 0) {
       if (!await pwConfirm(

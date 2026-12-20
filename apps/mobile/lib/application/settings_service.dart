@@ -5,10 +5,14 @@ class Preferences {
   const Preferences({
     this.theme = ThemeChoice.system,
     this.formats = const AppFormats(),
+    this.monthStartDay = 1,
   });
 
   final ThemeChoice theme;
   final AppFormats formats;
+
+  /// Day the user's month begins, 1 to 28.
+  final int monthStartDay;
 }
 
 /// The non-secret lock settings. The PIN itself is never in the database.
@@ -37,7 +41,9 @@ class SettingsService {
     final values = {for (final row in rows) row.key: row.value};
     T pick<T extends Enum>(List<T> all, String key, T fallback) =>
         all.where((v) => v.name == values[key]).firstOrNull ?? fallback;
+    final startDay = int.tryParse(values['month_start_day'] ?? '') ?? 1;
     return Preferences(
+      monthStartDay: startDay >= 1 && startDay <= 28 ? startDay : 1,
       theme: pick(ThemeChoice.values, 'theme', ThemeChoice.system),
       formats: AppFormats(
         dateStyle: pick(DateStyle.values, 'date_style', DateStyle.medium),
@@ -100,6 +106,11 @@ class SettingsService {
       _set('privacy_mode', _onOff(enabled));
 
   static String _onOff(bool value) => value ? 'on' : 'off';
+
+  Future<void> setMonthStartDay(int day) {
+    if (day < 1 || day > 28) throw ArgumentError('not a month start day');
+    return _set('month_start_day', '$day');
+  }
 
   Future<void> _set(String key, String value) =>
       db.runMutation('settings', 'setting', () async {

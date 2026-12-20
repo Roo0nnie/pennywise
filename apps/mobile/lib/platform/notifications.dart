@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Local notifications. Budgets (BG-3) provides the Android implementation;
 /// goals and recurring use only this interface.
 abstract interface class NotificationService {
@@ -55,4 +57,15 @@ class SilentNotificationService implements NotificationService {
 
   @override
   Future<void> cancelAll() async {}
+}
+
+/// What a real implementation knows beyond posting. Optional, so that fakes
+/// need only [NotificationService].
+abstract interface class NotificationStatus {
+  /// Whether the OS lets the app post, without asking for the permission.
+  Future<bool> isEnabled();
+
+  /// Payload of the notification the user tapped. Whoever handles it sets the
+  /// value back to null.
+  ValueNotifier<String?> get tapped;
 }

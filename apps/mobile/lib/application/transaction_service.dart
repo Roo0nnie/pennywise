@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../data/database.dart';
 import '../domain/money.dart';
+import '../domain/period.dart';
 import 'category_service.dart';
 import 'transaction_query.dart';
 
@@ -388,8 +389,9 @@ class TransactionService {
   Future<List<TxnView>> find(TransactionQuery query, {int? limit}) =>
       _select(query, limit).get().then(_views);
 
-  /// Income and expense for the calendar month containing [month].
-  Stream<PeriodTotals> watchMonthTotals(DateTime month) {
+  /// Income and expense for the month, or payday cycle, containing [day].
+  Stream<PeriodTotals> watchMonthTotals(DateTime day, {int monthStartDay = 1}) {
+    final period = PeriodResolver(monthStartDay: monthStartDay).month(day);
     int stamp(DateTime d) => d.toUtc().millisecondsSinceEpoch;
     return db
         .customSelect(
@@ -399,8 +401,8 @@ class TransactionService {
           "COALESCE(SUM(CASE type WHEN 'expense' THEN amount_centavos END), 0) "
           'AS expense FROM txn WHERE occurred_at >= ? AND occurred_at < ?',
           variables: [
-            Variable<int>(stamp(DateTime(month.year, month.month))),
-            Variable<int>(stamp(DateTime(month.year, month.month + 1))),
+            Variable<int>(stamp(period.start)),
+            Variable<int>(stamp(period.endExclusive)),
           ],
           readsFrom: {db.txns},
         )

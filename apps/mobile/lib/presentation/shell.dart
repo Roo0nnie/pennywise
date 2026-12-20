@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import 'budget_alerts_host.dart';
+import 'screens/budgets_screen.dart';
 import 'screens/goals_screens.dart';
 import 'screens/home_screen.dart';
 import 'screens/more_screen.dart';
@@ -29,56 +31,61 @@ class _HomeShellState extends State<HomeShell> {
       (Icons.flag_rounded, l10n.pwGoals),
       (Icons.more_horiz_rounded, l10n.pwMore),
     ];
-    return PopScope(
-      // Back returns to Home before leaving the app.
-      canPop: _index == 0,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _index = 0);
-      },
-      child: PwScreen(
-        bottomBar: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: context.pw.navBar,
-              borderRadius: BorderRadius.circular(36),
-              border: Border.all(color: context.pw.panelLine),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (final (index, (icon, label)) in items.indexed)
-                  Semantics(
-                    selected: index == _index,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: index == _index ? pwActiveGradient : null,
-                      ),
-                      child: IconButton(
-                        tooltip: label,
-                        constraints: const BoxConstraints(
-                          minWidth: 52,
-                          minHeight: 52,
+    return BudgetAlertsHost(
+      onOpenBudgets: () => setState(() => _index = 2),
+      child: PopScope(
+        // Back returns to Home before leaving the app.
+        canPop: _index == 0,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) setState(() => _index = 0);
+        },
+        child: PwScreen(
+          bottomBar: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: context.pw.navBar,
+                borderRadius: BorderRadius.circular(36),
+                border: Border.all(color: context.pw.panelLine),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final (index, (icon, label)) in items.indexed)
+                    Semantics(
+                      selected: index == _index,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: index == _index ? pwActiveGradient : null,
                         ),
-                        color: index == _index ? Colors.white : context.pw.dim,
-                        onPressed: () => setState(() => _index = index),
-                        icon: Icon(icon),
+                        child: IconButton(
+                          tooltip: label,
+                          constraints: const BoxConstraints(
+                            minWidth: 52,
+                            minHeight: 52,
+                          ),
+                          color: index == _index
+                              ? Colors.white
+                              : context.pw.dim,
+                          onPressed: () => setState(() => _index = index),
+                          icon: Icon(icon),
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
+          child: switch (_index) {
+            0 => HomeScreen(onSeeAll: () => setState(() => _index = 1)),
+            1 => const TransactionsScreen(),
+            2 => const BudgetsScreen(),
+            3 => const GoalsScreen(),
+            _ => const MoreScreen(),
+          },
         ),
-        child: switch (_index) {
-          0 => HomeScreen(onSeeAll: () => setState(() => _index = 1)),
-          1 => const TransactionsScreen(),
-          2 => ComingSoonScreen(title: l10n.pwBudgets),
-          3 => const GoalsScreen(),
-          _ => const MoreScreen(),
-        },
       ),
     );
   }
