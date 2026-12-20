@@ -95,6 +95,12 @@ class SettingsScreen extends ConsumerWidget {
               [for (final (index, name) in weekdays.indexed) (index + 1, name)],
               settings.setFirstDayOfWeek,
             ),
+            choice(
+              l10n.pwBgtMonthStartDay,
+              preferences.monthStartDay,
+              [for (var day = 1; day <= 28; day++) (day, '$day')],
+              settings.setMonthStartDay,
+            ),
           ]),
           section(l10n.pwSecurity, const []),
           section(l10n.pwNotifications, const []),

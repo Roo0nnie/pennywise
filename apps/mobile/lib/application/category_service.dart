@@ -26,6 +26,9 @@ class CategoryInUse implements Exception {}
 /// The category still has subcategories.
 class CategoryHasChildren implements Exception {}
 
+/// A budget still points at this category.
+class CategoryHasBudgets implements Exception {}
+
 /// A category with this name already exists beside this one.
 class DuplicateCategory implements Exception {}
 
@@ -125,6 +128,7 @@ class CategoryService {
       db.categories,
     )..where((c) => c.parentId.equals(id))).get();
     if (children.isNotEmpty) throw CategoryHasChildren();
+    if (await hasBudgets(id)) throw CategoryHasBudgets();
     final transactions = TransactionService(db);
     if (await transactions.countForCategory(id) > 0) {
       if (reassignTo == null) throw CategoryInUse();
@@ -140,6 +144,15 @@ class CategoryService {
       return Change(null, entityId: id, before: _values(old));
     });
   });
+
+  Future<bool> hasBudgets(int id) async {
+    final rows =
+        await (db.select(db.budgets)
+              ..where((b) => b.categoryId.equals(id))
+              ..limit(1))
+            .get();
+    return rows.isNotEmpty;
+  }
 
   Future<void> _checkUnique(
     String name,

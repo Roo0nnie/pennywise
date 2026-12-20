@@ -4,6 +4,7 @@ import '../data/database.dart';
 import '../platform/file_exporter.dart';
 import '../platform/notifications.dart';
 import 'account_service.dart';
+import 'budget_service.dart';
 import 'category_service.dart';
 import 'profile_service.dart';
 import 'settings_service.dart';
@@ -67,7 +68,18 @@ final transactionsProvider = StreamProvider.autoDispose
 final monthTotalsProvider = StreamProvider(
   (ref) => ref
       .watch(transactionServiceProvider)
-      .watchMonthTotals(ref.watch(databaseProvider).now()),
+      .watchMonthTotals(
+        ref.watch(databaseProvider).now(),
+        monthStartDay: ref.watch(
+          preferencesProvider.select((p) => p.value?.monthStartDay ?? 1),
+        ),
+      ),
+);
+final budgetServiceProvider = Provider(
+  (ref) => BudgetService(ref.watch(databaseProvider)),
+);
+final budgetsProvider = StreamProvider(
+  (ref) => ref.watch(budgetServiceProvider).watch(),
 );
 
 /// Overridden in `main.dart` with the Android implementation.
