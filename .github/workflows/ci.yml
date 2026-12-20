@@ -441,6 +441,9 @@ jobs:
           git checkout -- '*.g.dart' ':!lib/data/database.g.dart'
           git diff --exit-code -- lib/data
 
+      - name: Data dictionary is up to date
+        run: dart run tool/schema_doc.dart --check
+
       - name: Format
         run: >-
           dart format --output=none --set-exit-if-changed
