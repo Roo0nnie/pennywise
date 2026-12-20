@@ -65,6 +65,15 @@ class PeriodResolver {
   /// `DateTime.monday` to `DateTime.sunday`.
   final int firstDayOfWeek;
 
+  @override
+  bool operator ==(Object other) =>
+      other is PeriodResolver &&
+      other.monthStartDay == monthStartDay &&
+      other.firstDayOfWeek == firstDayOfWeek;
+
+  @override
+  int get hashCode => Object.hash(monthStartDay, firstDayOfWeek);
+
   /// The month (or payday cycle) that contains [day].
   Period month(DateTime day) {
     final shift = day.day >= monthStartDay ? 0 : -1;
