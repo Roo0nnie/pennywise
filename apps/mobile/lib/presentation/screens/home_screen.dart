@@ -5,6 +5,9 @@ import '../../application/providers.dart';
 import '../../application/transaction_service.dart';
 import '../../l10n/l10n.dart';
 import '../formats_scope.dart';
+import '../insights/dashboard_cards.dart';
+import '../insights/spending_screen.dart';
+import '../insights/trend_screen.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'transaction_form_screen.dart';
@@ -112,6 +115,29 @@ class HomeScreen extends ConsumerWidget {
               for (final txn in recent) TransactionRow(txn),
             ],
           ),
+        ),
+        const BudgetStatusCard(),
+        const SavingsCard(),
+        const InsightsCard(),
+        Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: PwSurface(
+                onTap: () => pwPush(context, const SpendingScreen()),
+                child: Text(
+                  l10n.pwInsSpendingTitle,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+            Expanded(
+              child: PwSurface(
+                onTap: () => pwPush(context, const TrendScreen()),
+                child: Text(l10n.pwInsTrendTitle, textAlign: TextAlign.center),
+              ),
+            ),
+          ],
         ),
         Center(
           child: Text(

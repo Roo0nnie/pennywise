@@ -6,7 +6,7 @@ import 'support.dart';
 
 void main() {
   testWidgets('first launch to a recorded expense', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final store = temporaryStore();
