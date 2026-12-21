@@ -114,6 +114,14 @@ class SettingsScreen extends ConsumerWidget {
               l10n.pwSchemaVersion(ref.watch(databaseProvider).schemaVersion),
             ),
             PwSurface(
+              onTap: () {
+                // Back to the main screen, then ask it to run the tour.
+                Navigator.of(context).popUntil((route) => route.isFirst);
+                ref.read(tourRequestProvider.notifier).request();
+              },
+              child: Text(l10n.pwTourReplay),
+            ),
+            PwSurface(
               onTap: () => pwPush(context, const DiagnosticsScreen()),
               child: Text(l10n.pwInsDiagnostics),
             ),

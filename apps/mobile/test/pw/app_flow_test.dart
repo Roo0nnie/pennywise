@@ -45,6 +45,10 @@ void main() {
     await tap('Save account');
     await tap('Finish');
 
+    // A new user meets the guided tour first.
+    expect(find.text('Step 1 of 6'), findsOneWidget);
+    await tap('Skip tour');
+
     expect(find.text('Alex'), findsOneWidget);
     await tap('Add transaction');
     await tap('2');

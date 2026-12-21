@@ -11,12 +11,16 @@ import '../insights/trend_screen.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'transaction_form_screen.dart';
+import '../tour/guided_tour.dart';
 import 'transactions_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key, required this.onSeeAll});
+  const HomeScreen({super.key, required this.onSeeAll, this.tourKeys});
 
   final VoidCallback onSeeAll;
+
+  /// Where the guided tour points on this screen.
+  final TourKeys? tourKeys;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,36 +68,44 @@ class HomeScreen extends ConsumerWidget {
             Text(name, style: Theme.of(context).textTheme.titleMedium),
           ],
         ),
+        // The balance and the three totals, shown together by the tour.
         Column(
+          key: tourKeys?.balance,
+          spacing: 16,
           children: [
-            Text(l10n.pwTotalBalance, style: TextStyle(color: pw.dim)),
-            PwAmount(total),
-          ],
-        ),
-        Row(
-          spacing: 8,
-          children: [
-            stat(
-              l10n.pwIncome,
-              totals.incomeCentavos,
-              Icons.south_rounded,
-              pw.up,
+            Column(
+              children: [
+                Text(l10n.pwTotalBalance, style: TextStyle(color: pw.dim)),
+                PwAmount(total),
+              ],
             ),
-            stat(
-              l10n.pwExpenses,
-              totals.expenseCentavos,
-              Icons.north_rounded,
-              pw.over,
-            ),
-            stat(
-              l10n.pwNet,
-              totals.netCentavos,
-              Icons.swap_horiz_rounded,
-              pw.accent,
+            Row(
+              spacing: 8,
+              children: [
+                stat(
+                  l10n.pwIncome,
+                  totals.incomeCentavos,
+                  Icons.south_rounded,
+                  pw.up,
+                ),
+                stat(
+                  l10n.pwExpenses,
+                  totals.expenseCentavos,
+                  Icons.north_rounded,
+                  pw.over,
+                ),
+                stat(
+                  l10n.pwNet,
+                  totals.netCentavos,
+                  Icons.swap_horiz_rounded,
+                  pw.accent,
+                ),
+              ],
             ),
           ],
         ),
         PwButton(
+          key: tourKeys?.addButton,
           label: l10n.pwAddTransaction,
           icon: Icons.add_rounded,
           onPressed: () => pwPush(context, const TransactionFormScreen()),

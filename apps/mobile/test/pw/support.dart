@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:mobile/application/account_service.dart';
 import 'package:mobile/application/category_service.dart';
 import 'package:mobile/application/profile_service.dart';
+import 'package:mobile/application/settings_service.dart';
 import 'package:mobile/application/transaction_service.dart';
 import 'package:mobile/data/database.dart';
 import 'package:mobile/data/database_store.dart';
@@ -39,6 +40,8 @@ class Fixture {
       final profiles = ProfileService(db);
       await profiles.createProfile('Alex');
       await profiles.completeSetup();
+      // The first-run tour would cover the screen under test.
+      await SettingsService(db).setState('tour_done', '1');
     }
     final wallet = await AccountService(db).create(
       name: 'Wallet',
