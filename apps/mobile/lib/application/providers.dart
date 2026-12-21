@@ -25,6 +25,18 @@ final fileExporterProvider = Provider<FileExporter>(
 final profileServiceProvider = Provider(
   (ref) => ProfileService(ref.watch(databaseProvider)),
 );
+
+/// Counts the requests to show the guided tour again (Settings asks, the
+/// shell listens).
+class TourRequest extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void request() => state++;
+}
+
+final tourRequestProvider = NotifierProvider<TourRequest, int>(TourRequest.new);
+
 final settingsServiceProvider = Provider(
   (ref) => SettingsService(ref.watch(databaseProvider)),
 );

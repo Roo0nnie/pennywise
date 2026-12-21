@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../formats_scope.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../amount_input.dart';
 
 class _Line {
   _Line([this.categoryId, String text = ''])
@@ -126,6 +127,7 @@ class SplitEditor extends StatelessWidget {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
+                      inputFormatters: amountFormatters(context),
                       decoration: InputDecoration(labelText: l10n.pwAmount),
                       onChanged: (_) => onChanged(),
                     ),

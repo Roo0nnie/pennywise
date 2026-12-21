@@ -15,6 +15,9 @@ class AccountBalance {
     required this.openingBalanceCentavos,
     required this.balanceCentavos,
     required this.archived,
+    this.color,
+    this.icon,
+    this.excludeFromTotal = false,
   });
 
   final int id;
@@ -23,7 +26,20 @@ class AccountBalance {
   final int openingBalanceCentavos;
   final int balanceCentavos;
   final bool archived;
+
+  /// Card colour (ARGB) and icon key the user picked, or null for the
+  /// defaults of the wallet's type.
+  final int? color;
+  final String? icon;
+
+  /// Left out of the total balance on Home.
+  final bool excludeFromTotal;
 }
+
+/// The balance Home shows: every active wallet the user has not left out.
+int totalBalance(Iterable<AccountBalance> wallets) => wallets
+    .where((w) => !w.archived && !w.excludeFromTotal)
+    .fold(0, (sum, w) => sum + w.balanceCentavos);
 
 /// The account still has transactions.
 class AccountInUse implements Exception {}
@@ -38,6 +54,9 @@ class AccountService {
     required String name,
     required AccountType type,
     required int openingBalanceCentavos,
+    int? color,
+    String? icon,
+    bool excludeFromTotal = false,
   }) {
     final trimmed = _validate(name, type, openingBalanceCentavos);
     return db.runMutation('create', 'account', () async {
@@ -48,6 +67,9 @@ class AccountService {
               name: trimmed,
               type: type.name,
               openingBalanceCentavos: openingBalanceCentavos,
+              color: Value(color),
+              icon: Value(icon),
+              excludeFromTotal: Value(excludeFromTotal),
             ),
           );
       return Change(id, entityId: id, after: _values(await _get(id)));
@@ -59,6 +81,9 @@ class AccountService {
     required String name,
     required AccountType type,
     required int openingBalanceCentavos,
+    int? color,
+    String? icon,
+    bool excludeFromTotal = false,
   }) {
     final trimmed = _validate(name, type, openingBalanceCentavos);
     return _change(
@@ -67,6 +92,9 @@ class AccountService {
         name: Value(trimmed),
         type: Value(type.name),
         openingBalanceCentavos: Value(openingBalanceCentavos),
+        color: Value(color),
+        icon: Value(icon),
+        excludeFromTotal: Value(excludeFromTotal),
       ),
     );
   }
@@ -111,7 +139,8 @@ class AccountService {
   Stream<List<AccountBalance>> watchBalances() => db
       .customSelect(
         'SELECT a.id, a.name, a.type, a.opening_balance_centavos AS opening, '
-        'a.archived_at, a.opening_balance_centavos + '
+        'a.archived_at, a.color, a.icon, a.exclude_from_total, '
+        'a.opening_balance_centavos + '
         "COALESCE(SUM(CASE t.flow WHEN 'in' THEN t.amount_centavos "
         'ELSE -t.amount_centavos END), 0) AS balance '
         'FROM account a LEFT JOIN txn t ON t.account_id = a.id '
@@ -129,6 +158,9 @@ class AccountService {
               openingBalanceCentavos: row.read<int>('opening'),
               balanceCentavos: row.read<int>('balance'),
               archived: row.readNullable<int>('archived_at') != null,
+              color: row.readNullable<int>('color'),
+              icon: row.readNullable<String>('icon'),
+              excludeFromTotal: row.read<int>('exclude_from_total') != 0,
             ),
         ],
       );
@@ -164,5 +196,8 @@ class AccountService {
     'type': row.type,
     'opening_balance_centavos': row.openingBalanceCentavos,
     'archived_at': row.archivedAt,
+    'color': row.color,
+    'icon': row.icon,
+    'exclude_from_total': row.excludeFromTotal,
   };
 }

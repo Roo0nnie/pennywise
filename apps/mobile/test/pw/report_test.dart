@@ -34,7 +34,7 @@ void main() {
         allDates: 'All dates',
         columns: [
           'Date',
-          'Account',
+          'Wallet',
           'Category',
           'Payee',
           'Amount',
@@ -53,7 +53,7 @@ void main() {
       'User,Alex',
       'Period,All dates',
       '',
-      'Date,Account,Category,Payee,Amount,Tags,N',
+      'Date,Wallet,Category,Payee,Amount,Tags,N',
       '2026-01-01,Wallet,Food,"Bread, ""fresh""",-25.00,,',
       "2026-02-02,Wallet,Food,'=SUM(A1),-25.00,a,",
       '',

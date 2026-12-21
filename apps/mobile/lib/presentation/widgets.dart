@@ -64,6 +64,10 @@ class PwPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: context.pw.panel,
+    // Cards lift off the pale light background. In dark mode the panel is
+    // see-through, so a shadow would show through it.
+    elevation: Theme.of(context).brightness == Brightness.light ? 3 : 0,
+    shadowColor: const Color(0x330A3794),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(22),
       side: BorderSide(color: context.pw.panelLine),

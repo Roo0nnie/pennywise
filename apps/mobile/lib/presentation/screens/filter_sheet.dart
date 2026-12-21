@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../formats_scope.dart';
 import '../widgets.dart';
 import 'transactions_screen.dart';
+import '../amount_input.dart';
 
 /// Edits a [TransactionQuery] and returns it on Apply.
 class FilterSheet extends ConsumerStatefulWidget {
@@ -181,6 +182,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
+                    inputFormatters: amountFormatters(context),
                     decoration: InputDecoration(
                       labelText: label,
                       errorText: _error,

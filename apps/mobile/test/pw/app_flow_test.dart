@@ -42,8 +42,12 @@ void main() {
 
     await tester.enterText(find.byType(TextField).first, 'Wallet');
     await tester.enterText(find.byType(TextField).last, '1000');
-    await tap('Save account');
+    await tap('Save wallet');
     await tap('Finish');
+
+    // A new user meets the guided tour first.
+    expect(find.text('Step 1 of 7'), findsOneWidget);
+    await tap('Skip tour');
 
     expect(find.text('Alex'), findsOneWidget);
     await tap('Add transaction');
@@ -52,7 +56,8 @@ void main() {
     await tap('Save');
 
     // 1,000.00 opening balance less the 25.00 expense.
-    expect(find.textContaining('975', findRichText: true), findsOneWidget);
+    // On the balance card and on the wallet's own card.
+    expect(find.textContaining('975', findRichText: true), findsWidgets);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox());

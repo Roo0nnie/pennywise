@@ -36,15 +36,28 @@ Record the phone, Android version and result for each test in the table at the e
 | A1 | Install, open the app. | A welcome screen asks only for a username. No email, password or login. |
 | A2 | Enter `A` and tap Get started. Then enter 31 characters. | A message says to use 2 to 30 characters. The field stops at 30. |
 | A3 | Enter `Alex`, continue. | A notice says data is stored only on this phone and is lost on uninstall, clearing data or losing the phone, and that exports are the only copy. You must tap "I understand". |
-| A4 | Create the first account: `Wallet`, Cash, starting balance `1000`. Keep starter categories on. Finish. | You land on Home. It greets `Alex` and shows a total balance of ₱1,000.00. |
+| A4 | Create the first wallet: `Wallet`, Cash, starting balance `1000`. Keep starter categories on. Finish. | You land on Home. It greets `Alex` and shows a total balance of ₱1,000.00. |
 | A5 | Force-stop the app and reopen it. | It opens straight to Home (no welcome screen). |
 | A6 | Tap Add transaction, type `25`, tap Save. | Saved. Balance becomes ₱975.00. Expenses for the month show ₱25.00. The Transactions tab lists it under today. |
 | A7 | Add an income of `500` in category Salary. | Balance ₱1,475.00. Income this month ₱500.00. |
 | A8 | Open the new transaction, change the amount, save. Then delete it. | Balances and totals update at once each time. Delete asks to confirm. |
-| A9 | Add a transfer from Wallet to a new Savings account. | Both balances change. Income and expense totals do **not** change. |
+| A9 | Add a transfer from Wallet to a new Savings wallet. | Both balances change. Income and expense totals do **not** change. |
 | A10 | Add the same expense twice within 5 minutes. | The second time asks "save anyway?". It saves only if you confirm. |
 | A11 | Split one purchase across two categories. | The amounts must add up to the total, or Save is blocked. |
-| A12 | Search and filter the Transactions list (date, category, account, amount, tag, payee). | Results narrow as you set filters, and return when you clear them. |
+| A12 | Search and filter the Transactions list (date, category, wallet, amount, tag, payee). | Results narrow as you set filters, and return when you clear them. |
+
+## A2. Wallets, amounts and the tour
+
+| # | Steps | Expected |
+|---|---|---|
+| A13 | On Home, swipe the row of wallet cards sideways, then tap **Add wallet**. | The cards scroll. The form shows a live card preview with the name, type, color and icon you choose. |
+| A14 | Tap the quick start **Maya**, then Save. | A card named Maya appears with its color. Choosing a quick start does not need or ask for anything else. |
+| A15 | Create a wallet with 500 and switch on **Leave out of total balance**. | The card is tagged "Not in total". The total on the balance card does not include the 500. Spending from it still lowers its own balance. |
+| A16 | Add 200 to the Maya wallet as income. | Maya's card and the total balance both go up by 200. |
+| A17 | In any amount field (new wallet, goal target, budget limit, contribution, reconcile, filters) type `2000`. | It shows as `2,000` as you type, and saving keeps the exact amount. Typing `1234567.5` shows `1,234,567.5`, with at most two decimals. Deleting digits keeps the cursor where you are. |
+| A18 | In Settings, switch the number format, then type an amount again. | The separators follow the chosen style. |
+| A19 | Tap the **?** button at the top of Home. | The guided tour starts from its first step. Skip ends it. |
+| A20 | Open Spending by category with two or more categories. | The category rows have space between them and do not touch. |
 
 ## B. Budgets and goals
 
@@ -56,7 +69,7 @@ Record the phone, Android version and result for each test in the table at the e
 | B4 | Delete the last expense. | Spending drops under the limit; the flag clears. Adding it back warns again. |
 | B5 | Home screen. | A budget card shows the budgets nearest their limit, and tapping one opens it. |
 | B6 | Create a goal `Trip`, target `5000`, with a target date next year. Contribute `1000`. | 20% achieved, ₱4,000 remaining, and a required monthly saving is shown. |
-| B7 | Link a goal to a Savings account and contribute from Wallet. | Wallet goes down and Savings up by the same amount. Income and expense totals do not change. |
+| B7 | Link a goal to a Savings wallet and contribute from Wallet. | Wallet goes down and Savings up by the same amount. Income and expense totals do not change. |
 | B8 | Contribute the rest to reach the target. | The goal shows Achieved and one notification arrives. Withdrawing some returns it to active, with no second notification when re-achieved. |
 | B9 | Try to delete the goal's transfer from the Transactions screen. | A message says it belongs to a savings goal. It is not deleted. |
 
@@ -93,7 +106,7 @@ Record the phone, Android version and result for each test in the table at the e
 |---|---|---|
 | E1 | More, Reports, Transaction Register. Export CSV and choose a folder. | The file saves where you chose. A note says exports are read-only copies that cannot be loaded back. |
 | E2 | Export the same report as Excel, PDF and JSON; share one with another app. | Each opens in a suitable app. Excel shows typed dates and numbers. The PDF has the username, title and period on every page, page numbers, and a correct ₱ sign. JSON has `meta` and `data`. |
-| E3 | Open each of the other reports and export one format each: Income and Expense, Budget vs Actual, Goals, Account Balances, Trend, Upcoming Bills, Audit. | Each shows sensible numbers that match the Home screen for the same period. |
+| E3 | Open each of the other reports and export one format each: Income and Expense, Budget vs Actual, Goals, Wallet Balances, Trend, Upcoming Bills, Audit. | Each shows sensible numbers that match the Home screen for the same period. |
 | E4 | Open the audit report export. | Lists your changes. It contains no PIN or secret. |
 | E5 | Export with the phone in airplane mode. | Works the same. |
 

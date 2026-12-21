@@ -146,7 +146,7 @@ void main() {
       await nav('Budgets');
       await nav('Goals');
       await nav('More');
-      await app.tap('Accounts');
+      await app.tap('Wallets');
       await app.tap('Wallet');
       await app.tap('Reconcile');
       await app.back();

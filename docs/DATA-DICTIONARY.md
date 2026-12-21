@@ -52,6 +52,9 @@ A place money is held. The balance is derived, never stored.
 | `type` | string | no |  |
 | `opening_balance_centavos` | int | no |  |
 | `archived_at` | int | yes |  |
+| `color` | int | yes |  |
+| `icon` | string | yes |  |
+| `exclude_from_total` | bool | no | CHECK ("exclude_from_total" IN (0, 1)), default const CustomExpression('0') |
 
 ## `category`
 
