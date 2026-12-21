@@ -220,21 +220,54 @@ class _TrendState extends ConsumerState<TrendScreen> {
               child: Column(
                 children: [
                   for (final b in buckets.reversed)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Expanded(child: Text(label(b))),
-                          Text(
-                            formats.money(b.incomeCentavos),
-                            style: TextStyle(color: pw.up),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            formats.money(b.expenseCentavos),
-                            style: TextStyle(color: pw.over),
-                          ),
-                        ],
+                    MergeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 12,
+                          children: [
+                            Text(label(b)),
+                            Wrap(
+                              spacing: 12,
+                              children: [
+                                // Arrows and words, not only green and red.
+                                for (final (icon, color, name, value) in [
+                                  (
+                                    Icons.south_rounded,
+                                    pw.up,
+                                    l10n.pwIncome,
+                                    b.incomeCentavos,
+                                  ),
+                                  (
+                                    Icons.north_rounded,
+                                    pw.over,
+                                    l10n.pwExpenses,
+                                    b.expenseCentavos,
+                                  ),
+                                ])
+                                  Semantics(
+                                    label: l10n.pwA11yLabelled(
+                                      name,
+                                      formats.money(value),
+                                    ),
+                                    excludeSemantics: true,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(icon, size: 14, color: color),
+                                        Text(
+                                          formats.money(value),
+                                          style: TextStyle(color: color),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                 ],

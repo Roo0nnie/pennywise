@@ -58,7 +58,11 @@ class _HomeShellState extends State<HomeShell> {
                 children: [
                   for (final (index, (icon, label)) in items.indexed)
                     Semantics(
+                      label: label,
+                      button: true,
                       selected: index == _index,
+                      excludeSemantics: true,
+                      onTap: () => setState(() => _index = index),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,

@@ -190,19 +190,37 @@ class _SpendingState extends ConsumerState<SpendingScreen> {
                       child: Row(
                         spacing: 12,
                         children: [
-                          Container(
-                            width: 14,
-                            height: 14,
-                            decoration: BoxDecoration(
-                              color: Color(c.color),
-                              shape: BoxShape.circle,
+                          ExcludeSemantics(
+                            child: Container(
+                              width: 14,
+                              height: 14,
+                              decoration: BoxDecoration(
+                                color: Color(c.color),
+                                shape: BoxShape.circle,
+                              ),
                             ),
                           ),
-                          Expanded(child: Text(c.name)),
-                          Text('${percent(c.centavos)}%'),
-                          Text(
-                            formats.money(c.centavos),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          Expanded(
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 12,
+                              children: [
+                                Text(c.name),
+                                Wrap(
+                                  spacing: 12,
+                                  children: [
+                                    Text('${percent(c.centavos)}%'),
+                                    Text(
+                                      formats.money(c.centavos),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),

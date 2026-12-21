@@ -1302,5 +1302,15 @@
   "pwInsSizeMb": "{mb} MB",
   "@pwInsSizeMb": {"description": "Penny Wise insights and settings: SizeMb", "placeholders": {"mb": {"type": "String"}}},
   "pwInsSizeWarning": "The database is {mb} MB. Export the reports you need to keep a copy.",
-  "@pwInsSizeWarning": {"description": "Penny Wise insights and settings: SizeWarning", "placeholders": {"mb": {"type": "String"}}}
+  "@pwInsSizeWarning": {"description": "Penny Wise insights and settings: SizeWarning", "placeholders": {"mb": {"type": "String"}}},
+  "pwA11yLabelled": "{label} {value}",
+  "@pwA11yLabelled": {"description": "Penny Wise accessibility: a value read together with its name", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "pwA11yDecimalPoint": "Decimal point",
+  "@pwA11yDecimalPoint": {"description": "Penny Wise accessibility: spoken name of the keypad's point key"},
+  "pwA11yAccountGroup": "Account",
+  "@pwA11yAccountGroup": {"description": "Penny Wise accessibility: group of account choices"},
+  "pwA11yCategoryGroup": "Category",
+  "@pwA11yCategoryGroup": {"description": "Penny Wise accessibility: group of category choices"},
+  "pwA11yAmountEntered": "Amount {value}",
+  "@pwA11yAmountEntered": {"description": "Penny Wise accessibility: the amount typed so far", "placeholders": {"value": {"type": "String"}}}
 }

@@ -32,20 +32,22 @@ class HomeScreen extends ConsumerWidget {
 
     Widget stat(String label, int value, IconData icon, Color color) =>
         Expanded(
-          child: PwPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, size: 16, color: color),
-                Text(label, style: TextStyle(fontSize: 12, color: pw.dim)),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    context.formats.money(value),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+          child: MergeSemantics(
+            child: PwPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ExcludeSemantics(child: Icon(icon, size: 16, color: color)),
+                  Text(label, style: TextStyle(fontSize: 12, color: pw.dim)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      context.formats.money(value),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

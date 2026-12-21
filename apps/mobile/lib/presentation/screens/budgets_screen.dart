@@ -59,7 +59,13 @@ class BudgetsScreen extends ConsumerWidget {
     ];
     return PwList(
       children: [
-        Text(l10n.pwBudgets, style: Theme.of(context).textTheme.headlineSmall),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.pwBudgets,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
         if (!enabled && all.isNotEmpty)
           PwPanel(
             child: Row(
@@ -156,7 +162,12 @@ class BudgetCard extends StatelessWidget {
                 spacing: 6,
                 children: [
                   Icon(Icons.warning_rounded, size: 16, color: pw.over),
-                  Text(l10n.pwBgtOver, style: TextStyle(color: pw.over)),
+                  Flexible(
+                    child: Text(
+                      l10n.pwBgtOver,
+                      style: TextStyle(color: pw.over),
+                    ),
+                  ),
                 ],
               ),
             if (budget.row.rolloverInCentavos > 0)

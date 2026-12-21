@@ -102,8 +102,11 @@ class PwSurface extends StatelessWidget {
     final shape = BorderRadius.circular(radius);
     return Semantics(
       button: true,
+      enabled: onTap != null,
       selected: selected,
       label: label,
+      // An explicit label replaces the glyph inside (a bare "." key).
+      excludeSemantics: label != null,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -234,41 +237,46 @@ class PwRow extends StatelessWidget {
   final Color? amountColor;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: context.pw.glass,
-            child: Icon(icon, size: 20, color: context.pw.accent),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  subtitle,
-                  style: TextStyle(fontSize: 12, color: context.pw.muted),
-                ),
-              ],
+  Widget build(BuildContext context) {
+    // From 1.5x the amount drops under the text instead of squeezing it.
+    final stacked = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+    final amountText = Text(
+      amount,
+      style: TextStyle(fontWeight: FontWeight.w600, color: amountColor),
+    );
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: context.pw.glass,
+              child: Icon(icon, size: 20, color: context.pw.accent),
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            amount,
-            style: TextStyle(fontWeight: FontWeight.w600, color: amountColor),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 12, color: context.pw.muted),
+                  ),
+                  if (stacked) amountText,
+                ],
+              ),
+            ),
+            if (!stacked) ...[const SizedBox(width: 8), amountText],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Back button and centred title of a pushed screen.
@@ -293,10 +301,13 @@ class PwHeader extends StatelessWidget {
         ),
       ),
       Expanded(
-        child: Text(
-          title,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge,
+        child: Semantics(
+          header: true,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
         ),
       ),
       action ?? const SizedBox(width: 48),
