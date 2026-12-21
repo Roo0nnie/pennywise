@@ -116,6 +116,9 @@ void main() {
       await tester.enterText(find.byType(TextField).at(1), '2000');
       // The amount is written with its thousands separator as it is typed.
       expect(find.text('2,000'), findsOneWidget);
+      // The card preview follows the balance too.
+      await tester.pump();
+      expect(find.text('₱2,000.00'), findsOneWidget);
       await h.tapText('Save wallet');
 
       expect(find.text('Maya'), findsWidgets);

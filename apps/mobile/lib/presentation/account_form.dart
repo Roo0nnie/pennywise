@@ -49,6 +49,7 @@ class _AccountFormState extends ConsumerState<AccountForm> {
     super.initState();
     // The preview card follows the name as it is typed.
     _name.addListener(() => setState(() {}));
+    _balance.addListener(() => setState(() {}));
   }
 
   @override
@@ -164,16 +165,23 @@ class _AccountFormState extends ConsumerState<AccountForm> {
     final l10n = context.l10n;
     final color = Color(_color ?? defaultWalletColor(_type));
     final icon = walletIcons[_icon] ?? walletIcons[defaultWalletIcon(_type)]!;
-    final balance = context.formats.parse(_balance.text.replaceFirst('-', ''));
+    // The preview follows the typed balance; a minus counts for credit cards.
+    final typed = _balance.text.trim();
+    final parsed = context.formats.parse(typed.replaceFirst('-', ''));
+    final balance = parsed == null
+        ? 0
+        : (typed.startsWith('-') && _type == AccountType.creditCard
+              ? -parsed
+              : parsed);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
         Center(
           child: WalletCard(
-            name: _name.text.trim().isEmpty ? l10n.pwWalletAdd : _name.text,
+            name: _name.text.trim().isEmpty ? l10n.pwAccountName : _name.text,
             typeLabel: accountTypeLabel(l10n, _type),
-            balanceCentavos: balance ?? 0,
+            balanceCentavos: balance,
             color: color,
             icon: icon,
             excluded: _exclude,
