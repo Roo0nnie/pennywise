@@ -4,7 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/account_service.dart';
 import '../application/providers.dart';
 import '../l10n/l10n.dart';
+import 'amount_input.dart';
 import 'formats_scope.dart';
+import 'theme.dart';
+import 'wallet_card.dart';
+import 'wallet_style.dart';
 import 'widgets.dart';
 
 String accountTypeLabel(AppLocalizations l10n, AccountType type) =>
@@ -16,11 +20,12 @@ String accountTypeLabel(AppLocalizations l10n, AccountType type) =>
       AccountType.savings => l10n.pwTypeSavings,
     };
 
-/// Name, type and opening balance. Used by setup and the accounts screen.
+/// A wallet's name, type, starting balance, look and whether it counts in the
+/// total. Used by setup and the wallets screens.
 class AccountForm extends ConsumerStatefulWidget {
   const AccountForm({super.key, this.account, this.onSaved});
 
-  /// The account being edited, or null to create one.
+  /// The wallet being edited, or null to create one.
   final AccountBalance? account;
   final VoidCallback? onSaved;
 
@@ -32,9 +37,19 @@ class _AccountFormState extends ConsumerState<AccountForm> {
   late final _name = TextEditingController(text: widget.account?.name);
   final _balance = TextEditingController();
   late AccountType _type = widget.account?.type ?? AccountType.cash;
+  late int? _color = widget.account?.color;
+  late String? _icon = widget.account?.icon;
+  late bool _exclude = widget.account?.excludeFromTotal ?? false;
   String? _nameError;
   String? _balanceError;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The preview card follows the name as it is typed.
+    _name.addListener(() => setState(() {}));
+  }
 
   @override
   void didChangeDependencies() {
@@ -51,6 +66,13 @@ class _AccountFormState extends ConsumerState<AccountForm> {
     _balance.dispose();
     super.dispose();
   }
+
+  void _usePreset(WalletPreset preset) => setState(() {
+    _name.text = preset.name;
+    _type = preset.type;
+    _color = preset.color;
+    _icon = preset.icon;
+  });
 
   Future<void> _save() async {
     final l10n = context.l10n;
@@ -73,24 +95,105 @@ class _AccountFormState extends ConsumerState<AccountForm> {
         name: _name.text,
         type: _type,
         openingBalanceCentavos: value,
+        color: _color,
+        icon: _icon,
+        excludeFromTotal: _exclude,
       );
     } else {
       await service.create(
         name: _name.text,
         type: _type,
         openingBalanceCentavos: value,
+        color: _color,
+        icon: _icon,
+        excludeFromTotal: _exclude,
       );
     }
     if (mounted) widget.onSaved?.call();
   }
 
+  /// A row of round choices, each at least 48 by 48.
+  Widget _choices<T>({
+    required List<T> values,
+    required T? selected,
+    required Widget Function(T value) swatch,
+    required String Function(int index) label,
+    required void Function(T value) onPick,
+  }) => Wrap(
+    spacing: 4,
+    runSpacing: 4,
+    children: [
+      for (final (i, value) in values.indexed)
+        Semantics(
+          button: true,
+          selected: value == selected,
+          label: label(i + 1),
+          excludeSemantics: true,
+          onTap: () => onPick(value),
+          child: InkResponse(
+            onTap: () => onPick(value),
+            radius: 28,
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: value == selected
+                          ? context.pw.ink
+                          : Colors.transparent,
+                      width: 2.5,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: swatch(value),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final color = Color(_color ?? defaultWalletColor(_type));
+    final icon = walletIcons[_icon] ?? walletIcons[defaultWalletIcon(_type)]!;
+    final balance = context.formats.parse(_balance.text.replaceFirst('-', ''));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
+        Center(
+          child: WalletCard(
+            name: _name.text.trim().isEmpty ? l10n.pwWalletAdd : _name.text,
+            typeLabel: accountTypeLabel(l10n, _type),
+            balanceCentavos: balance ?? 0,
+            color: color,
+            icon: icon,
+            excluded: _exclude,
+            width: 240,
+          ),
+        ),
+        if (widget.account == null) ...[
+          Text(l10n.pwWalletPresets, style: TextStyle(color: context.pw.muted)),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final preset in walletPresets)
+                PwSurface(
+                  onTap: () => _usePreset(preset),
+                  child: Text(preset.name),
+                ),
+            ],
+          ),
+        ],
         TextField(
           controller: _name,
           textCapitalization: TextCapitalization.words,
@@ -117,11 +220,39 @@ class _AccountFormState extends ConsumerState<AccountForm> {
             decimal: true,
             signed: true,
           ),
+          inputFormatters: amountFormatters(context, allowNegative: true),
           decoration: InputDecoration(
             labelText: l10n.pwOpeningBalance,
             prefixText: '₱ ',
             errorText: _balanceError,
           ),
+        ),
+        Text(l10n.pwWalletColor, style: TextStyle(color: context.pw.muted)),
+        _choices<int>(
+          values: walletColors,
+          selected: _color,
+          swatch: (c) => CircleAvatar(radius: 16, backgroundColor: Color(c)),
+          label: l10n.pwWalletColorOption,
+          onPick: (c) => setState(() => _color = c),
+        ),
+        Text(l10n.pwWalletIcon, style: TextStyle(color: context.pw.muted)),
+        _choices<String>(
+          values: walletIcons.keys.toList(),
+          selected: _icon,
+          swatch: (key) => CircleAvatar(
+            radius: 16,
+            backgroundColor: color,
+            child: Icon(walletIcons[key], size: 18, color: Colors.white),
+          ),
+          label: l10n.pwWalletIconOption,
+          onPick: (key) => setState(() => _icon = key),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.pwWalletExclude),
+          subtitle: Text(l10n.pwWalletExcludeHint),
+          value: _exclude,
+          onChanged: (value) => setState(() => _exclude = value),
         ),
         PwButton(label: l10n.pwSaveAccount, onPressed: _busy ? null : _save),
       ],

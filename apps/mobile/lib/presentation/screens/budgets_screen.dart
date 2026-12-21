@@ -11,6 +11,7 @@ import '../../platform/notifications.dart';
 import '../formats_scope.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../amount_input.dart';
 
 /// False only when the OS blocks notifications.
 final notificationsEnabledProvider = FutureProvider.autoDispose((ref) async {
@@ -395,6 +396,7 @@ class _BudgetFormState extends ConsumerState<BudgetFormScreen> {
           TextField(
             controller: _limit,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: amountFormatters(context),
             decoration: InputDecoration(
               labelText: l10n.pwBgtLimit,
               errorText: _limitError,

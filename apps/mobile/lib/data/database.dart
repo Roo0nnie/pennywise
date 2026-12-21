@@ -56,6 +56,16 @@ class Accounts extends Table {
   TextColumn get type => text()();
   IntColumn get openingBalanceCentavos => integer()();
   IntColumn get archivedAt => integer().nullable()();
+
+  /// ARGB colour of the wallet card. Null: the colour of its type.
+  IntColumn get color => integer().nullable()();
+
+  /// Key of the wallet card icon. Null: the icon of its type.
+  TextColumn get icon => text().nullable()();
+
+  /// A wallet left out of the total balance on Home, such as savings.
+  BoolColumn get excludeFromTotal =>
+      boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('CategoryRow')
@@ -286,7 +296,7 @@ class AppDatabase extends _$AppDatabase {
   final DateTime Function() now;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -344,6 +354,11 @@ class AppDatabase extends _$AppDatabase {
       await m.createTable(schema.recurringException);
       await m.createIndex(schema.txnRecurring);
       await m.createIndex(schema.goalEntryGoal);
+    },
+    from3To4: (m, schema) async {
+      await m.addColumn(schema.account, schema.account.color);
+      await m.addColumn(schema.account, schema.account.icon);
+      await m.addColumn(schema.account, schema.account.excludeFromTotal);
     },
   )(m, from, to);
 

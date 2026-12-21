@@ -10,6 +10,7 @@ import '../formats_scope.dart';
 import '../recurring_startup.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../amount_input.dart';
 
 String _frequencyLabel(
   AppLocalizations l10n,
@@ -411,6 +412,7 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
             key: const Key('recAmount'),
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: amountFormatters(context),
             decoration: InputDecoration(
               labelText: l10n.pwRecAmount,
               prefixText: '₱ ',
@@ -607,6 +609,7 @@ class _OccurrenceState extends ConsumerState<OccurrenceScreen> {
             key: const Key('recAmount'),
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: amountFormatters(context),
             decoration: InputDecoration(
               labelText: l10n.pwRecAmount,
               prefixText: '₱ ',

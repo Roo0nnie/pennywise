@@ -960,6 +960,39 @@ class $AccountsTable extends Accounts
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<int> color = GeneratedColumn<int>(
+    'color',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _excludeFromTotalMeta = const VerificationMeta(
+    'excludeFromTotal',
+  );
+  @override
+  late final GeneratedColumn<bool> excludeFromTotal = GeneratedColumn<bool>(
+    'exclude_from_total',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("exclude_from_total" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -967,6 +1000,9 @@ class $AccountsTable extends Accounts
     type,
     openingBalanceCentavos,
     archivedAt,
+    color,
+    icon,
+    excludeFromTotal,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1016,6 +1052,27 @@ class $AccountsTable extends Accounts
         archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
       );
     }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
+    if (data.containsKey('icon')) {
+      context.handle(
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
+    }
+    if (data.containsKey('exclude_from_total')) {
+      context.handle(
+        _excludeFromTotalMeta,
+        excludeFromTotal.isAcceptableOrUnknown(
+          data['exclude_from_total']!,
+          _excludeFromTotalMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1045,6 +1102,18 @@ class $AccountsTable extends Accounts
         DriftSqlType.int,
         data['${effectivePrefix}archived_at'],
       ),
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color'],
+      ),
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      ),
+      excludeFromTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}exclude_from_total'],
+      )!,
     );
   }
 
@@ -1060,12 +1129,24 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
   final String type;
   final int openingBalanceCentavos;
   final int? archivedAt;
+
+  /// ARGB colour of the wallet card. Null: the colour of its type.
+  final int? color;
+
+  /// Key of the wallet card icon. Null: the icon of its type.
+  final String? icon;
+
+  /// A wallet left out of the total balance on Home, such as savings.
+  final bool excludeFromTotal;
   const AccountRow({
     required this.id,
     required this.name,
     required this.type,
     required this.openingBalanceCentavos,
     this.archivedAt,
+    this.color,
+    this.icon,
+    required this.excludeFromTotal,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1077,6 +1158,13 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<int>(archivedAt);
     }
+    if (!nullToAbsent || color != null) {
+      map['color'] = Variable<int>(color);
+    }
+    if (!nullToAbsent || icon != null) {
+      map['icon'] = Variable<String>(icon);
+    }
+    map['exclude_from_total'] = Variable<bool>(excludeFromTotal);
     return map;
   }
 
@@ -1089,6 +1177,11 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
+      color: color == null && nullToAbsent
+          ? const Value.absent()
+          : Value(color),
+      icon: icon == null && nullToAbsent ? const Value.absent() : Value(icon),
+      excludeFromTotal: Value(excludeFromTotal),
     );
   }
 
@@ -1105,6 +1198,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
         json['openingBalanceCentavos'],
       ),
       archivedAt: serializer.fromJson<int?>(json['archivedAt']),
+      color: serializer.fromJson<int?>(json['color']),
+      icon: serializer.fromJson<String?>(json['icon']),
+      excludeFromTotal: serializer.fromJson<bool>(json['excludeFromTotal']),
     );
   }
   @override
@@ -1116,6 +1212,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       'type': serializer.toJson<String>(type),
       'openingBalanceCentavos': serializer.toJson<int>(openingBalanceCentavos),
       'archivedAt': serializer.toJson<int?>(archivedAt),
+      'color': serializer.toJson<int?>(color),
+      'icon': serializer.toJson<String?>(icon),
+      'excludeFromTotal': serializer.toJson<bool>(excludeFromTotal),
     };
   }
 
@@ -1125,6 +1224,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     String? type,
     int? openingBalanceCentavos,
     Value<int?> archivedAt = const Value.absent(),
+    Value<int?> color = const Value.absent(),
+    Value<String?> icon = const Value.absent(),
+    bool? excludeFromTotal,
   }) => AccountRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1132,6 +1234,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     openingBalanceCentavos:
         openingBalanceCentavos ?? this.openingBalanceCentavos,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    color: color.present ? color.value : this.color,
+    icon: icon.present ? icon.value : this.icon,
+    excludeFromTotal: excludeFromTotal ?? this.excludeFromTotal,
   );
   AccountRow copyWithCompanion(AccountsCompanion data) {
     return AccountRow(
@@ -1144,6 +1249,11 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
+      color: data.color.present ? data.color.value : this.color,
+      icon: data.icon.present ? data.icon.value : this.icon,
+      excludeFromTotal: data.excludeFromTotal.present
+          ? data.excludeFromTotal.value
+          : this.excludeFromTotal,
     );
   }
 
@@ -1154,14 +1264,25 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           ..write('name: $name, ')
           ..write('type: $type, ')
           ..write('openingBalanceCentavos: $openingBalanceCentavos, ')
-          ..write('archivedAt: $archivedAt')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('color: $color, ')
+          ..write('icon: $icon, ')
+          ..write('excludeFromTotal: $excludeFromTotal')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, type, openingBalanceCentavos, archivedAt);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    type,
+    openingBalanceCentavos,
+    archivedAt,
+    color,
+    icon,
+    excludeFromTotal,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1170,7 +1291,10 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           other.name == this.name &&
           other.type == this.type &&
           other.openingBalanceCentavos == this.openingBalanceCentavos &&
-          other.archivedAt == this.archivedAt);
+          other.archivedAt == this.archivedAt &&
+          other.color == this.color &&
+          other.icon == this.icon &&
+          other.excludeFromTotal == this.excludeFromTotal);
 }
 
 class AccountsCompanion extends UpdateCompanion<AccountRow> {
@@ -1179,12 +1303,18 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
   final Value<String> type;
   final Value<int> openingBalanceCentavos;
   final Value<int?> archivedAt;
+  final Value<int?> color;
+  final Value<String?> icon;
+  final Value<bool> excludeFromTotal;
   const AccountsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.type = const Value.absent(),
     this.openingBalanceCentavos = const Value.absent(),
     this.archivedAt = const Value.absent(),
+    this.color = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.excludeFromTotal = const Value.absent(),
   });
   AccountsCompanion.insert({
     this.id = const Value.absent(),
@@ -1192,6 +1322,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     required String type,
     required int openingBalanceCentavos,
     this.archivedAt = const Value.absent(),
+    this.color = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.excludeFromTotal = const Value.absent(),
   }) : name = Value(name),
        type = Value(type),
        openingBalanceCentavos = Value(openingBalanceCentavos);
@@ -1201,6 +1334,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Expression<String>? type,
     Expression<int>? openingBalanceCentavos,
     Expression<int>? archivedAt,
+    Expression<int>? color,
+    Expression<String>? icon,
+    Expression<bool>? excludeFromTotal,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1209,6 +1345,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       if (openingBalanceCentavos != null)
         'opening_balance_centavos': openingBalanceCentavos,
       if (archivedAt != null) 'archived_at': archivedAt,
+      if (color != null) 'color': color,
+      if (icon != null) 'icon': icon,
+      if (excludeFromTotal != null) 'exclude_from_total': excludeFromTotal,
     });
   }
 
@@ -1218,6 +1357,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Value<String>? type,
     Value<int>? openingBalanceCentavos,
     Value<int?>? archivedAt,
+    Value<int?>? color,
+    Value<String?>? icon,
+    Value<bool>? excludeFromTotal,
   }) {
     return AccountsCompanion(
       id: id ?? this.id,
@@ -1226,6 +1368,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       openingBalanceCentavos:
           openingBalanceCentavos ?? this.openingBalanceCentavos,
       archivedAt: archivedAt ?? this.archivedAt,
+      color: color ?? this.color,
+      icon: icon ?? this.icon,
+      excludeFromTotal: excludeFromTotal ?? this.excludeFromTotal,
     );
   }
 
@@ -1249,6 +1394,15 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     if (archivedAt.present) {
       map['archived_at'] = Variable<int>(archivedAt.value);
     }
+    if (color.present) {
+      map['color'] = Variable<int>(color.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
+    if (excludeFromTotal.present) {
+      map['exclude_from_total'] = Variable<bool>(excludeFromTotal.value);
+    }
     return map;
   }
 
@@ -1259,7 +1413,10 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
           ..write('name: $name, ')
           ..write('type: $type, ')
           ..write('openingBalanceCentavos: $openingBalanceCentavos, ')
-          ..write('archivedAt: $archivedAt')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('color: $color, ')
+          ..write('icon: $icon, ')
+          ..write('excludeFromTotal: $excludeFromTotal')
           ..write(')'))
         .toString();
   }
@@ -6997,6 +7154,9 @@ typedef $$AccountsTableCreateCompanionBuilder =
       required String type,
       required int openingBalanceCentavos,
       Value<int?> archivedAt,
+      Value<int?> color,
+      Value<String?> icon,
+      Value<bool> excludeFromTotal,
     });
 typedef $$AccountsTableUpdateCompanionBuilder =
     AccountsCompanion Function({
@@ -7005,6 +7165,9 @@ typedef $$AccountsTableUpdateCompanionBuilder =
       Value<String> type,
       Value<int> openingBalanceCentavos,
       Value<int?> archivedAt,
+      Value<int?> color,
+      Value<String?> icon,
+      Value<bool> excludeFromTotal,
     });
 
 final class $$AccountsTableReferences
@@ -7102,6 +7265,21 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<int> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get excludeFromTotal => $composableBuilder(
+    column: $table.excludeFromTotal,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7214,6 +7392,21 @@ class $$AccountsTableOrderingComposer
     column: $table.archivedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get excludeFromTotal => $composableBuilder(
+    column: $table.excludeFromTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AccountsTableAnnotationComposer
@@ -7241,6 +7434,17 @@ class $$AccountsTableAnnotationComposer
 
   GeneratedColumn<int> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => column);
+
+  GeneratedColumn<bool> get excludeFromTotal => $composableBuilder(
+    column: $table.excludeFromTotal,
     builder: (column) => column,
   );
 
@@ -7358,12 +7562,18 @@ class $$AccountsTableTableManager
                 Value<String> type = const Value.absent(),
                 Value<int> openingBalanceCentavos = const Value.absent(),
                 Value<int?> archivedAt = const Value.absent(),
+                Value<int?> color = const Value.absent(),
+                Value<String?> icon = const Value.absent(),
+                Value<bool> excludeFromTotal = const Value.absent(),
               }) => AccountsCompanion(
                 id: id,
                 name: name,
                 type: type,
                 openingBalanceCentavos: openingBalanceCentavos,
                 archivedAt: archivedAt,
+                color: color,
+                icon: icon,
+                excludeFromTotal: excludeFromTotal,
               ),
           createCompanionCallback:
               ({
@@ -7372,12 +7582,18 @@ class $$AccountsTableTableManager
                 required String type,
                 required int openingBalanceCentavos,
                 Value<int?> archivedAt = const Value.absent(),
+                Value<int?> color = const Value.absent(),
+                Value<String?> icon = const Value.absent(),
+                Value<bool> excludeFromTotal = const Value.absent(),
               }) => AccountsCompanion.insert(
                 id: id,
                 name: name,
                 type: type,
                 openingBalanceCentavos: openingBalanceCentavos,
                 archivedAt: archivedAt,
+                color: color,
+                icon: icon,
+                excludeFromTotal: excludeFromTotal,
               ),
           withReferenceMapper: (p0) => p0
               .map(

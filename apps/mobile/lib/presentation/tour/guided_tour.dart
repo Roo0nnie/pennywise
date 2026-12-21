@@ -10,6 +10,7 @@ import '../widgets.dart';
 /// handed to the screens that own those widgets.
 class TourKeys {
   final balance = GlobalKey(debugLabel: 'tour-balance');
+  final wallets = GlobalKey(debugLabel: 'tour-wallets');
   final addButton = GlobalKey(debugLabel: 'tour-add');
   final nav = GlobalKey(debugLabel: 'tour-nav');
   final more = GlobalKey(debugLabel: 'tour-more');
@@ -39,6 +40,11 @@ List<TourStep> tourSteps(AppLocalizations l10n, TourKeys keys) => [
     target: keys.balance,
     title: l10n.pwTourBalanceTitle,
     body: l10n.pwTourBalanceBody,
+  ),
+  TourStep(
+    target: keys.wallets,
+    title: l10n.pwTourWalletsTitle,
+    body: l10n.pwTourWalletsBody,
   ),
   TourStep(
     target: keys.addButton,

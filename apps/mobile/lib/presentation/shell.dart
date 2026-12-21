@@ -128,6 +128,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           child: switch (_index) {
             0 => HomeScreen(
               onSeeAll: () => setState(() => _index = 1),
+              onTour: _startTour,
               tourKeys: _tourKeys,
             ),
             1 => const TransactionsScreen(),

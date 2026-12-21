@@ -168,6 +168,8 @@ class _SpendingState extends ConsumerState<SpendingScreen> {
             ),
             PwPanel(
               child: Column(
+                // Space between the category rows, so they do not touch.
+                spacing: 10,
                 children: [
                   for (final c in spend)
                     PwSurface(

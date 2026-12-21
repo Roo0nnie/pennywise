@@ -8,8 +8,10 @@ import '../../l10n/l10n.dart';
 import '../account_form.dart';
 import '../formats_scope.dart';
 import '../theme.dart';
+import '../wallet_style.dart';
 import '../widgets.dart';
 import 'transactions_screen.dart';
+import '../amount_input.dart';
 
 /// Active accounts with their balances, and archived ones below.
 class AccountsScreen extends ConsumerWidget {
@@ -25,7 +27,7 @@ class AccountsScreen extends ConsumerWidget {
       onTap: () => pwPush(context, AccountScreen(id: account.id)),
       child: PwPanel(
         child: PwRow(
-          icon: Icons.account_balance_wallet_rounded,
+          icon: walletIcon(account),
           title: account.name,
           subtitle: accountTypeLabel(l10n, account.type),
           amount: context.formats.money(account.balanceCentavos),
@@ -256,6 +258,7 @@ class _ReconcileState extends ConsumerState<ReconcileScreen> {
               decimal: true,
               signed: true,
             ),
+            inputFormatters: amountFormatters(context, allowNegative: true),
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l10n.pwActualBalance,

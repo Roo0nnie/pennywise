@@ -92,7 +92,7 @@ void main() {
       await type('Amount', '20');
       await type('Note (optional)', 'payday');
       await tap('Save');
-      expect(find.text('Choose an account.'), findsOneWidget);
+      expect(find.text('Choose a wallet.'), findsOneWidget);
       await tap('Wallet');
       await tap('Save');
       expect(find.text('40% saved'), findsOneWidget);

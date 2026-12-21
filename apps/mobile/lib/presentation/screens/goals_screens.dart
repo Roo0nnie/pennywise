@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../formats_scope.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../amount_input.dart';
 
 /// The Goals tab: every goal with its progress.
 class GoalsScreen extends ConsumerWidget {
@@ -312,6 +313,7 @@ class _GoalEditState extends ConsumerState<GoalEditScreen> {
           TextField(
             controller: _target,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: amountFormatters(context),
             decoration: InputDecoration(
               labelText: l10n.pwGoalTarget,
               prefixText: '₱ ',
@@ -478,6 +480,7 @@ class _MovementState extends ConsumerState<GoalMovementScreen> {
             controller: _amount,
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: amountFormatters(context),
             decoration: InputDecoration(
               labelText: l10n.pwAmount,
               prefixText: '₱ ',

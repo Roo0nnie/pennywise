@@ -37,7 +37,7 @@ Amount fields are objects: `{"centavos": 123456, "formatted": "₱1,234.56"}`. D
 | Income and Expense Statement | `section` (income or expense), `category`, `amount`, `share` |
 | Budget vs. Actual | `budget`, `period`, `budgeted`, `spent`, `variance`, `percent_used`, `status` (a budget over its limit is flagged Exceeded) |
 | Savings Goal Progress | `goal`, `target`, `balance`, `percent_achieved`, `status`, `target_date`, `projected_completion`, `history` |
-| Account Balance Summary | `account`, `opening`, `inflows`, `outflows`, `adjustments`, `closing` |
+| Wallet Balance Summary | `account`, `opening`, `inflows`, `outflows`, `adjustments`, `closing` |
 | Spending Trend and Category Analysis | `section` (months or top categories), `name`, `amount`, `change`, `change_percent` |
 | Recurring and Upcoming Bills | `due_date`, `name`, `type`, `amount`, `account`, `reminder` |
 | System Audit Trail | `timestamp`, `action`, `entity`, `entity_id`, `old_values`, `new_values` |

@@ -78,16 +78,17 @@ class _Tour {
 }
 
 void main() {
-  testWidgets('walks all six steps, then never shows again', (tester) async {
+  testWidgets('walks all seven steps, then never shows again', (tester) async {
     final t = _Tour(tester);
     final store = await t.newUser();
     await t.start(store);
 
-    expect(find.text('Step 1 of 6'), findsOneWidget);
+    expect(find.text('Step 1 of 7'), findsOneWidget);
     expect(find.text('Welcome to Penny Wise'), findsOneWidget);
 
     const titles = [
       'Your money at a glance',
+      'Your wallets',
       'Record a transaction',
       'Move around',
       'Everything else',
@@ -95,7 +96,7 @@ void main() {
     ];
     for (final (i, title) in titles.indexed) {
       await t.tapText('Next');
-      expect(find.text('Step ${i + 2} of 6'), findsOneWidget);
+      expect(find.text('Step ${i + 2} of 7'), findsOneWidget);
       expect(find.text(title), findsOneWidget);
     }
     // The last step has no Skip, and its button says Done.
@@ -132,7 +133,7 @@ void main() {
     expect(find.text('Back'), findsNothing);
     await t.tapText('Next');
     await t.tapText('Back');
-    expect(find.text('Step 1 of 6'), findsOneWidget);
+    expect(find.text('Step 1 of 7'), findsOneWidget);
     await t.stop();
   });
 
@@ -144,12 +145,13 @@ void main() {
     await t.start(store);
     await t.tapText('Next');
     await t.tapText('Next');
-    expect(find.text('Step 3 of 6'), findsOneWidget);
+    await t.tapText('Next');
+    expect(find.text('Step 4 of 7'), findsOneWidget);
 
     // The highlighted button is cut out of the dimming, but still not live.
     await tester.tap(find.text('Add transaction'), warnIfMissed: false);
     await t.settle();
-    expect(find.text('Step 3 of 6'), findsOneWidget);
+    expect(find.text('Step 4 of 7'), findsOneWidget);
     expect(find.text('Payee (optional)'), findsNothing);
     await t.stop();
   });
@@ -174,8 +176,8 @@ void main() {
     final store = await t.newUser();
     await t.start(store, size: const Size(360, 640), textScale: 2);
 
-    for (var i = 0; i < 5; i++) {
-      expect(find.textContaining('Step ${i + 1} of 6'), findsOneWidget);
+    for (var i = 0; i < 6; i++) {
+      expect(find.textContaining('Step ${i + 1} of 7'), findsOneWidget);
       await t.tapText('Next');
     }
     expect(find.text('Done'), findsOneWidget);
@@ -196,7 +198,21 @@ void main() {
     await t.tapText('Show the guided tour');
 
     // Back on Home, with the tour from its first step.
-    expect(find.text('Step 1 of 6'), findsOneWidget);
+    expect(find.text('Step 1 of 7'), findsOneWidget);
+    expect(find.text('Welcome to Penny Wise'), findsOneWidget);
+    await t.stop();
+  });
+
+  testWidgets('the help button on Home shows the tour again', (tester) async {
+    final t = _Tour(tester);
+    final store = await t.newUser();
+    await t.start(store);
+    await t.tapText('Skip tour');
+    expect(find.textContaining('Step '), findsNothing);
+
+    await tester.tap(find.byTooltip('Guided tour'));
+    await t.settle();
+    expect(find.text('Step 1 of 7'), findsOneWidget);
     expect(find.text('Welcome to Penny Wise'), findsOneWidget);
     await t.stop();
   });
