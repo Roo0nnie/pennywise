@@ -21,15 +21,24 @@ class GoalsScreen extends ConsumerWidget {
     final today = ref.watch(databaseProvider).now();
     return PwList(
       children: [
-        Text(l10n.pwGoals, style: Theme.of(context).textTheme.headlineSmall),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.pwGoals,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
         if (goals != null && goals.isEmpty)
           PwPanel(child: Text(l10n.pwGoalEmpty)),
         for (final goal in goals ?? const <GoalView>[])
           MergeSemantics(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(22),
-              onTap: () => pwPush(context, GoalScreen(id: goal.id)),
-              child: PwPanel(child: _GoalSummary(goal, today)),
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(22),
+                onTap: () => pwPush(context, GoalScreen(id: goal.id)),
+                child: PwPanel(child: _GoalSummary(goal, today)),
+              ),
             ),
           ),
         PwButton(

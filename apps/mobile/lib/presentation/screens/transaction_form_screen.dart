@@ -322,18 +322,22 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
       );
     }
 
-    Widget accountPicker(int? selected, ValueChanged<int> onPick) => Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      alignment: WrapAlignment.center,
-      children: [
-        for (final a in accounts)
-          PwSurface(
-            onTap: () => setState(() => onPick(a.id)),
-            selected: a.id == selected,
-            child: Text(a.name),
-          ),
-      ],
+    Widget accountPicker(int? selected, ValueChanged<int> onPick) => Semantics(
+      container: true,
+      label: l10n.pwA11yAccountGroup,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final a in accounts)
+            PwSurface(
+              onTap: () => setState(() => onPick(a.id)),
+              selected: a.id == selected,
+              child: Text(a.name),
+            ),
+        ],
+      ),
     );
     // A transfer stays a transfer, and the others stay what they are.
     final modes = !editing
@@ -363,7 +367,13 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
                 ),
             ],
           ),
-          Center(child: PwAmount(amount, size: 52)),
+          Center(
+            child: Semantics(
+              label: l10n.pwA11yAmountEntered(context.formats.money(amount)),
+              excludeSemantics: true,
+              child: PwAmount(amount, size: 52),
+            ),
+          ),
           if (_mode == _Mode.transfer) ...[
             Text(l10n.pwFrom, style: TextStyle(color: context.pw.muted)),
             accountPicker(account, (id) => _account = id),
@@ -377,18 +387,22 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
                     ref.read(categoryServiceProvider).seedDefaults(),
               )
             else if (!_split.enabled)
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final c in categories)
-                    PwSurface(
-                      onTap: () => setState(() => _category[_kind] = c.id),
-                      selected: c.id == category,
-                      child: Text(c.name),
-                    ),
-                ],
+              Semantics(
+                container: true,
+                label: l10n.pwA11yCategoryGroup,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final c in categories)
+                      PwSurface(
+                        onTap: () => setState(() => _category[_kind] = c.id),
+                        selected: c.id == category,
+                        child: Text(c.name),
+                      ),
+                  ],
+                ),
               ),
             accountPicker(account, (id) => _account = id),
           ],
@@ -408,7 +422,11 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
             children: [
               for (final key in _keys)
                 PwSurface(
-                  label: key == 'del' ? l10n.pwDeleteDigit : null,
+                  label: switch (key) {
+                    'del' => l10n.pwDeleteDigit,
+                    '.' => l10n.pwA11yDecimalPoint,
+                    _ => null,
+                  },
                   onTap: () => _press(key),
                   radius: 18,
                   child: key == 'del'
