@@ -38,9 +38,9 @@ Under **More**:
 On the **Budgets** tab, set a limit for a category or for all spending, by week, month or a period you choose. The bar shows spent, remaining and percent used.
 
 - You get a notification at 80% and again at 100%.
-- **Copy last period** repeats last period's budgets.
+- **Copy previous budgets** repeats last period's budgets.
 - **Rollover** adds what you did not spend to the next period.
-- In Settings, **month start day** lets your month begin on payday.
+- In Settings, **Month starts on day** lets your month begin on payday.
 
 ## Savings goals
 
@@ -48,7 +48,7 @@ On the **Goals** tab, set a target and optionally a date. The app shows how much
 
 ## Recurring items and bill reminders
 
-Under **More, Recurring**, set up salary, rent or bills that repeat. The app creates the entries for you when they are due, including ones you missed while the app was closed, marked as auto-generated. You can skip one date, change one date, or end a schedule without touching the past. Choose a reminder 1 to 7 days before a bill and you get a notification at 9:00.
+Under **More, Recurring and bills**, set up salary, rent or bills that repeat. The app creates the entries for you when they are due, including ones you missed while the app was closed, marked as auto-generated. You can skip one date, change one date, or end a schedule without touching the past. Choose a reminder 1 to 7 days before a bill and you get a notification at 9:00.
 
 Android may delay reminders and background work, especially in battery-saving mode. If a reminder is late, open the app: anything due is created then.
 

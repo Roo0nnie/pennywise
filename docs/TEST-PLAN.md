@@ -104,7 +104,7 @@ Record the phone, Android version and result for each test in the table at the e
 | F1 | Home with a few weeks of varied data. | Shows savings rate, a month-end spending projection, and up to 3 plain-language insights (for example "Food is 25% higher than last month"). |
 | F2 | Spending screen. | A donut and ranked list by category. Tapping a category opens its transactions for that period. |
 | F3 | Trend screen. | Income and expense bars per month, switchable to a line, with empty months at zero. |
-| F4 | Change Settings, month start day to 15. | The current month on Home and new budgets run from the 15th to the 14th. Existing budgets keep their dates. |
+| F4 | Change Settings, "Month starts on day" to 15. | The current month on Home and new budgets run from the 15th to the 14th. Existing budgets keep their dates. |
 
 ## G. Data control
 
