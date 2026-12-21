@@ -9,8 +9,8 @@ plugins {
 }
 
 // The app's base identity. `scripts/rename.mjs` rewrites these two values.
-val baseApplicationId = "com.quanbyit.turbotemplate"
-val baseAppName = "Turbo Template"
+val baseApplicationId = "com.ronnie.pennywise"
+val baseAppName = "Penny Wise"
 
 // Values from `--dart-define-from-file=config/<env>.json`. The Flutter tool
 // passes defines to Gradle only as `-Pdart-defines`, a comma-separated list
@@ -40,6 +40,8 @@ android {
     }
 
     compileOptions {
+        // Needed by flutter_local_notifications.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
@@ -63,14 +65,9 @@ android {
         applicationId = baseApplicationId + (dartDefines["APP_ID_SUFFIX"] ?: "")
         // Launcher label, read by the manifest as @string/app_name.
         resValue("string", "app_name", dartDefines["APP_NAME"]?.ifEmpty { null } ?: baseAppName)
-        // Host whose https links open the app (password reset, email
-        // verification); see config/README.md. Unset, the filter names a
-        // reserved .invalid host that never resolves, so no link matches.
-        manifestPlaceholders["deepLinkHost"] =
-            dartDefines["DEEP_LINK_HOST"]?.ifEmpty { null } ?: "app-links-off.invalid"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -144,6 +141,15 @@ tasks.whenTaskAdded {
     }
 }
 
+dependencies {
+    // LaunchTheme is an AppCompat theme (local_auth).
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}
+
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

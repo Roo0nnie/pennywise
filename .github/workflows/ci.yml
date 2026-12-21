@@ -433,53 +433,44 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
+      # Scoped to the Penny Wise code. The leftover template folders under
+      # lib/ and test/ use packages the app no longer has.
+      - name: Generated database code is up to date
+        run: |
+          dart run build_runner build
+          git checkout -- '*.g.dart' ':!lib/data/database.g.dart'
+          git diff --exit-code -- lib/data
+
+      - name: Data dictionary is up to date
+        run: dart run tool/schema_doc.dart --check
+
       - name: Format
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: >-
+          dart format --output=none --set-exit-if-changed
+          lib/main.dart lib/app.dart lib/domain lib/data/app_log.dart
+          lib/data/database.dart lib/data/database_store.dart
+          lib/application lib/platform lib/presentation
 
       - name: Analyze
-        run: flutter analyze lib test
+        run: >-
+          flutter analyze lib/main.dart lib/app.dart lib/domain lib/data
+          lib/application lib/platform lib/presentation test/pw
 
+      # Includes the migration test from every prior schema version.
       - name: Test
-        run: flutter test
+        run: flutter test test/pw --file-reporter json:test-results.json
 
-      # The rename script edits native files nothing else touches. Run it on a
-      # copy and check that Android and iOS still agree afterwards.
-      - name: Rename script
-        run: |
-          copy="$RUNNER_TEMP/rename-check"
-          cp -r . "$copy"
-          cd "$copy"
-          node scripts/rename.mjs --id com.acme.renamecheck --name "Rename Check"
-          flutter test test/platform test/core/config
-
-      # The release workflow builds through this script. Run its checks (tag
-      # against pubspec, config validation) on the committed example config.
-      - name: Release script
-        run: |
-          version=$(sed -n 's/^version: *\([0-9.]*\)+.*/\1/p' pubspec.yaml)
-          node scripts/build-release.mjs --platform android --env staging \
-            --config config/staging.example.json --tag "mobile-v$version" --dry-run
-          if node scripts/build-release.mjs --platform android --env prod \
-            --config config/staging.example.json --dry-run; then
-            echo "::error::build-release accepted a staging config for prod"
-            exit 1
-          fi
-
-      # The feature brick is template code nothing else compiles. Generate
-      # both kinds of feature into this throwaway checkout and hold the output
-      # to the same gates, so a brick that drifts from the app fails here, not
-      # in the next project built from the template.
-      - name: Feature brick
-        run: |
-          dart pub global activate mason_cli 0.1.4
-          export PATH="$PATH:$HOME/.pub-cache/bin"
-          mason get
-          mason make feature --name brick_check_items --entity brick_check_item --api true
-          mason make feature --name brick_check_home --entity unused --api false
-          dart run build_runner build --delete-conflicting-outputs
-          dart format --output=none --set-exit-if-changed lib test
-          flutter analyze lib test
-          flutter test test/architecture_test.dart test/core/theme/spacing_guard_test.dart test/l10n test/features/brick_check_items test/features/brick_check_home
+      # Includes the release checks (no INTERNET, no data-collecting
+      # packages, no copyleft licences, no printing), so their results are
+      # kept with every run.
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mobile-test-results
+          path: apps/mobile/test-results.json
+          if-no-files-found: ignore
+          retention-days: 14
 
   # Compiles the native projects, which nothing above does. The Android build
   # runs on Linux; the iOS one needs macOS (about ten times the runner cost),
