@@ -323,6 +323,25 @@ class _Front extends StatelessWidget {
                     size: 24 * s,
                   ),
                 ),
+                if (excluded) ...[
+                  const Spacer(),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: _ink.withAlpha(46),
+                      borderRadius: BorderRadius.circular(20 * s),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8 * s,
+                        vertical: 3 * s,
+                      ),
+                      child: Text(
+                        l10n.pwWalletNotInTotal,
+                        style: style(10.5, weight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
             const Spacer(),

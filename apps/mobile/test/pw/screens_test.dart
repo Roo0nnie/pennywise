@@ -131,7 +131,7 @@ void main() {
 
       Future<void> nav(String tab) => app.tapOn(find.byTooltip(tab));
 
-      await app.tap('Add transaction');
+      await app.tapOn(find.byTooltip('Add transaction'));
       await app.tap('Transfer');
       await app.tap('Expense');
       await app.tap('Split across categories');
@@ -247,7 +247,7 @@ void main() {
     final app = _App(tester);
     await app.start(store);
     Future<void> enterSame() async {
-      await app.tap('Add transaction');
+      await app.tapOn(find.byTooltip('Add transaction'));
       await app.tap('2');
       await app.tap('5');
       await app.tap('Save');
@@ -260,7 +260,7 @@ void main() {
     await app.tap('Save anyway');
     // 100.00 less two expenses of 25.00.
     expect(find.textContaining('50', findRichText: true), findsWidgets);
-    expect(find.text('Add transaction'), findsOneWidget);
+    expect(find.byTooltip('Add transaction'), findsOneWidget);
     await app.stop();
   });
 

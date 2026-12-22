@@ -149,7 +149,7 @@ void main() {
     expect(find.text('Step 4 of 7'), findsOneWidget);
 
     // The highlighted button is cut out of the dimming, but still not live.
-    await tester.tap(find.text('Add transaction'), warnIfMissed: false);
+    await tester.tap(find.byTooltip('Add transaction'), warnIfMissed: false);
     await t.settle();
     expect(find.text('Step 4 of 7'), findsOneWidget);
     expect(find.text('Payee (optional)'), findsNothing);

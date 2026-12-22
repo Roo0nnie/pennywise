@@ -1357,6 +1357,8 @@
   "@pwWalletNotInTotal": {"description": "Small tag on a wallet card that is left out of the total balance."},
   "pwWalletManage": "Manage",
   "@pwWalletManage": {"description": "Button on Home that opens the list of wallets."},
+  "pwWalletOpen": "Open wallet",
+  "@pwWalletOpen": {"description": "Button under the wallet cards on Home that opens the wallet in view."},
   "pwWalletPresets": "Quick start",
   "@pwWalletPresets": {"description": "Heading above ready-made wallet names such as Maya or BPI."},
   "pwWalletColor": "Color",

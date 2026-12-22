@@ -50,7 +50,8 @@ void main() {
     await tap('Skip tour');
 
     expect(find.text('Alex'), findsOneWidget);
-    await tap('Add transaction');
+    await tester.tap(find.byTooltip('Add transaction'));
+    await settle();
     await tap('2');
     await tap('5');
     await tap('Save');
