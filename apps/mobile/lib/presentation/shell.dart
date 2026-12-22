@@ -9,6 +9,7 @@ import 'screens/goals_screens.dart';
 import 'recurring_startup.dart';
 import 'screens/home_screen.dart';
 import 'screens/more_screen.dart';
+import 'screens/transaction_form_screen.dart';
 import 'screens/transactions_screen.dart';
 import 'theme.dart';
 import 'tour/guided_tour.dart';
@@ -51,6 +52,68 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     await ref.read(settingsServiceProvider).setState(_seenKey, '1');
   }
 
+  Widget _navItem(
+    BuildContext context,
+    int index,
+    IconData icon,
+    String label,
+    int count,
+  ) => Semantics(
+    label: label,
+    button: true,
+    selected: index == _index,
+    excludeSemantics: true,
+    onTap: () => setState(() => _index = index),
+    child: DecoratedBox(
+      key: index == count - 1 ? _tourKeys.more : null,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: index == _index ? pwActiveGradient : null,
+      ),
+      child: IconButton(
+        tooltip: label,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        color: index == _index ? context.pw.onAccent : context.pw.dim,
+        onPressed: () => setState(() => _index = index),
+        icon: Icon(icon),
+      ),
+    ),
+  );
+
+  /// The raised accent button that adds a transaction.
+  Widget _addButton(BuildContext context) {
+    final label = context.l10n.pwAddTransaction;
+    return Semantics(
+      label: label,
+      button: true,
+      excludeSemantics: true,
+      onTap: _addTransaction,
+      child: DecoratedBox(
+        key: _tourKeys.addButton,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: pwActiveGradient,
+          boxShadow: [
+            BoxShadow(
+              color: context.pw.accentFill.withAlpha(90),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: IconButton(
+          tooltip: label,
+          constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+          color: context.pw.onAccent,
+          onPressed: _addTransaction,
+          icon: const Icon(Icons.add_rounded, size: 30),
+        ),
+      ),
+    );
+  }
+
+  void _addTransaction() => pwPush(context, const TransactionFormScreen());
+
   @override
   Widget build(BuildContext context) {
     ref.listen(tourRequestProvider, (_, _) => _startTour());
@@ -82,45 +145,20 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         },
         child: PwScreen(
           bottomBar: SafeArea(
-            minimum: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-            child: Container(
+            minimum: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+            child: PwGlass(
               key: _tourKeys.nav,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: context.pw.navBar,
-                borderRadius: BorderRadius.circular(36),
-                border: Border.all(color: context.pw.panelLine),
-              ),
+              radius: 36,
+              color: context.pw.navBar,
+              padding: const EdgeInsets.all(6),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  for (final (index, (icon, label)) in items.indexed)
-                    Semantics(
-                      label: label,
-                      button: true,
-                      selected: index == _index,
-                      excludeSemantics: true,
-                      onTap: () => setState(() => _index = index),
-                      child: DecoratedBox(
-                        key: index == items.length - 1 ? _tourKeys.more : null,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: index == _index ? pwActiveGradient : null,
-                        ),
-                        child: IconButton(
-                          tooltip: label,
-                          constraints: const BoxConstraints(
-                            minWidth: 52,
-                            minHeight: 52,
-                          ),
-                          color: index == _index
-                              ? Colors.white
-                              : context.pw.dim,
-                          onPressed: () => setState(() => _index = index),
-                          icon: Icon(icon),
-                        ),
-                      ),
-                    ),
+                  for (final (index, (icon, label)) in items.indexed) ...[
+                    // The add button sits in the middle, between the sections.
+                    if (index == 2) _addButton(context),
+                    _navItem(context, index, icon, label, items.length),
+                  ],
                 ],
               ),
             ),

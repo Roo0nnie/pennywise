@@ -245,7 +245,7 @@ class _ScrimPainter extends CustomPainter {
               RRect.fromRectAndRadius(hole!, const Radius.circular(22)),
             ),
           );
-    canvas.drawPath(path, Paint()..color = const Color(0xCC020817));
+    canvas.drawPath(path, Paint()..color = const Color(0xCC000000));
     if (hole != null) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(hole!, const Radius.circular(22)),

@@ -22,7 +22,7 @@ class NotificationPrefs {
 
 class Preferences {
   const Preferences({
-    this.theme = ThemeChoice.system,
+    this.theme = ThemeChoice.dark,
     this.formats = const AppFormats(),
     this.monthStartDay = 1,
     this.notifications = const NotificationPrefs(),
@@ -73,7 +73,7 @@ class SettingsService {
         defaultLeadDays: lead != null && lead >= 1 && lead <= 7 ? lead : null,
       ),
       monthStartDay: startDay >= 1 && startDay <= 28 ? startDay : 1,
-      theme: pick(ThemeChoice.values, 'theme', ThemeChoice.system),
+      theme: pick(ThemeChoice.values, 'theme', ThemeChoice.dark),
       formats: AppFormats(
         dateStyle: pick(DateStyle.values, 'date_style', DateStyle.medium),
         numberStyle: pick(

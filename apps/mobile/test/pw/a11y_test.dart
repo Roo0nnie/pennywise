@@ -158,7 +158,7 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    await tap(tester, find.text('Add transaction'));
+    await tap(tester, find.byTooltip('Add transaction'));
     await scrollThrough(tester);
     await tap(tester, find.text('Income'));
     await scrollThrough(tester);
@@ -228,8 +228,10 @@ void main() {
         }
       }
     }
+    // Dark text sits on the lime of selected states and the main button.
     for (final c in pwActiveGradient.colors) {
-      expect(ratio(Colors.white, c), greaterThanOrEqualTo(4.5));
+      expect(ratio(PwPalette.dark.onAccent, c), greaterThanOrEqualTo(4.5));
+      expect(ratio(PwPalette.light.onAccent, c), greaterThanOrEqualTo(4.5));
     }
   });
 
@@ -256,7 +258,7 @@ void main() {
     );
     await back(tester);
     // Keypad: the decimal point is named, not read as "dot".
-    await tap(tester, find.text('Add transaction'));
+    await tap(tester, find.byTooltip('Add transaction'));
     expect(find.bySemanticsLabel('Decimal point'), findsOneWidget);
     expect(find.bySemanticsLabel('Delete digit'), findsOneWidget);
     await back(tester);

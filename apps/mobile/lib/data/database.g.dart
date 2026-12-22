@@ -993,6 +993,61 @@ class $AccountsTable extends Accounts
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _cardNumberMeta = const VerificationMeta(
+    'cardNumber',
+  );
+  @override
+  late final GeneratedColumn<String> cardNumber = GeneratedColumn<String>(
+    'card_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cardExpiryMeta = const VerificationMeta(
+    'cardExpiry',
+  );
+  @override
+  late final GeneratedColumn<String> cardExpiry = GeneratedColumn<String>(
+    'card_expiry',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cardCvvMeta = const VerificationMeta(
+    'cardCvv',
+  );
+  @override
+  late final GeneratedColumn<String> cardCvv = GeneratedColumn<String>(
+    'card_cvv',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cardHolderMeta = const VerificationMeta(
+    'cardHolder',
+  );
+  @override
+  late final GeneratedColumn<String> cardHolder = GeneratedColumn<String>(
+    'card_holder',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cardBrandMeta = const VerificationMeta(
+    'cardBrand',
+  );
+  @override
+  late final GeneratedColumn<String> cardBrand = GeneratedColumn<String>(
+    'card_brand',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1003,6 +1058,11 @@ class $AccountsTable extends Accounts
     color,
     icon,
     excludeFromTotal,
+    cardNumber,
+    cardExpiry,
+    cardCvv,
+    cardHolder,
+    cardBrand,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1073,6 +1133,36 @@ class $AccountsTable extends Accounts
         ),
       );
     }
+    if (data.containsKey('card_number')) {
+      context.handle(
+        _cardNumberMeta,
+        cardNumber.isAcceptableOrUnknown(data['card_number']!, _cardNumberMeta),
+      );
+    }
+    if (data.containsKey('card_expiry')) {
+      context.handle(
+        _cardExpiryMeta,
+        cardExpiry.isAcceptableOrUnknown(data['card_expiry']!, _cardExpiryMeta),
+      );
+    }
+    if (data.containsKey('card_cvv')) {
+      context.handle(
+        _cardCvvMeta,
+        cardCvv.isAcceptableOrUnknown(data['card_cvv']!, _cardCvvMeta),
+      );
+    }
+    if (data.containsKey('card_holder')) {
+      context.handle(
+        _cardHolderMeta,
+        cardHolder.isAcceptableOrUnknown(data['card_holder']!, _cardHolderMeta),
+      );
+    }
+    if (data.containsKey('card_brand')) {
+      context.handle(
+        _cardBrandMeta,
+        cardBrand.isAcceptableOrUnknown(data['card_brand']!, _cardBrandMeta),
+      );
+    }
     return context;
   }
 
@@ -1114,6 +1204,26 @@ class $AccountsTable extends Accounts
         DriftSqlType.bool,
         data['${effectivePrefix}exclude_from_total'],
       )!,
+      cardNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_number'],
+      ),
+      cardExpiry: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_expiry'],
+      ),
+      cardCvv: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_cvv'],
+      ),
+      cardHolder: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_holder'],
+      ),
+      cardBrand: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_brand'],
+      ),
     );
   }
 
@@ -1138,6 +1248,21 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
 
   /// A wallet left out of the total balance on Home, such as savings.
   final bool excludeFromTotal;
+
+  /// 16 digits, no spaces.
+  final String? cardNumber;
+
+  /// `MM/YY`.
+  final String? cardExpiry;
+
+  /// 3 digits.
+  final String? cardCvv;
+
+  /// The name the user wants printed on the card. Null: the profile name.
+  final String? cardHolder;
+
+  /// `visa`, `mastercard` or `none`.
+  final String? cardBrand;
   const AccountRow({
     required this.id,
     required this.name,
@@ -1147,6 +1272,11 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     this.color,
     this.icon,
     required this.excludeFromTotal,
+    this.cardNumber,
+    this.cardExpiry,
+    this.cardCvv,
+    this.cardHolder,
+    this.cardBrand,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1165,6 +1295,21 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       map['icon'] = Variable<String>(icon);
     }
     map['exclude_from_total'] = Variable<bool>(excludeFromTotal);
+    if (!nullToAbsent || cardNumber != null) {
+      map['card_number'] = Variable<String>(cardNumber);
+    }
+    if (!nullToAbsent || cardExpiry != null) {
+      map['card_expiry'] = Variable<String>(cardExpiry);
+    }
+    if (!nullToAbsent || cardCvv != null) {
+      map['card_cvv'] = Variable<String>(cardCvv);
+    }
+    if (!nullToAbsent || cardHolder != null) {
+      map['card_holder'] = Variable<String>(cardHolder);
+    }
+    if (!nullToAbsent || cardBrand != null) {
+      map['card_brand'] = Variable<String>(cardBrand);
+    }
     return map;
   }
 
@@ -1182,6 +1327,21 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           : Value(color),
       icon: icon == null && nullToAbsent ? const Value.absent() : Value(icon),
       excludeFromTotal: Value(excludeFromTotal),
+      cardNumber: cardNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cardNumber),
+      cardExpiry: cardExpiry == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cardExpiry),
+      cardCvv: cardCvv == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cardCvv),
+      cardHolder: cardHolder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cardHolder),
+      cardBrand: cardBrand == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cardBrand),
     );
   }
 
@@ -1201,6 +1361,11 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       color: serializer.fromJson<int?>(json['color']),
       icon: serializer.fromJson<String?>(json['icon']),
       excludeFromTotal: serializer.fromJson<bool>(json['excludeFromTotal']),
+      cardNumber: serializer.fromJson<String?>(json['cardNumber']),
+      cardExpiry: serializer.fromJson<String?>(json['cardExpiry']),
+      cardCvv: serializer.fromJson<String?>(json['cardCvv']),
+      cardHolder: serializer.fromJson<String?>(json['cardHolder']),
+      cardBrand: serializer.fromJson<String?>(json['cardBrand']),
     );
   }
   @override
@@ -1215,6 +1380,11 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       'color': serializer.toJson<int?>(color),
       'icon': serializer.toJson<String?>(icon),
       'excludeFromTotal': serializer.toJson<bool>(excludeFromTotal),
+      'cardNumber': serializer.toJson<String?>(cardNumber),
+      'cardExpiry': serializer.toJson<String?>(cardExpiry),
+      'cardCvv': serializer.toJson<String?>(cardCvv),
+      'cardHolder': serializer.toJson<String?>(cardHolder),
+      'cardBrand': serializer.toJson<String?>(cardBrand),
     };
   }
 
@@ -1227,6 +1397,11 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     Value<int?> color = const Value.absent(),
     Value<String?> icon = const Value.absent(),
     bool? excludeFromTotal,
+    Value<String?> cardNumber = const Value.absent(),
+    Value<String?> cardExpiry = const Value.absent(),
+    Value<String?> cardCvv = const Value.absent(),
+    Value<String?> cardHolder = const Value.absent(),
+    Value<String?> cardBrand = const Value.absent(),
   }) => AccountRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1237,6 +1412,11 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     color: color.present ? color.value : this.color,
     icon: icon.present ? icon.value : this.icon,
     excludeFromTotal: excludeFromTotal ?? this.excludeFromTotal,
+    cardNumber: cardNumber.present ? cardNumber.value : this.cardNumber,
+    cardExpiry: cardExpiry.present ? cardExpiry.value : this.cardExpiry,
+    cardCvv: cardCvv.present ? cardCvv.value : this.cardCvv,
+    cardHolder: cardHolder.present ? cardHolder.value : this.cardHolder,
+    cardBrand: cardBrand.present ? cardBrand.value : this.cardBrand,
   );
   AccountRow copyWithCompanion(AccountsCompanion data) {
     return AccountRow(
@@ -1254,6 +1434,17 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       excludeFromTotal: data.excludeFromTotal.present
           ? data.excludeFromTotal.value
           : this.excludeFromTotal,
+      cardNumber: data.cardNumber.present
+          ? data.cardNumber.value
+          : this.cardNumber,
+      cardExpiry: data.cardExpiry.present
+          ? data.cardExpiry.value
+          : this.cardExpiry,
+      cardCvv: data.cardCvv.present ? data.cardCvv.value : this.cardCvv,
+      cardHolder: data.cardHolder.present
+          ? data.cardHolder.value
+          : this.cardHolder,
+      cardBrand: data.cardBrand.present ? data.cardBrand.value : this.cardBrand,
     );
   }
 
@@ -1267,7 +1458,12 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           ..write('archivedAt: $archivedAt, ')
           ..write('color: $color, ')
           ..write('icon: $icon, ')
-          ..write('excludeFromTotal: $excludeFromTotal')
+          ..write('excludeFromTotal: $excludeFromTotal, ')
+          ..write('cardNumber: $cardNumber, ')
+          ..write('cardExpiry: $cardExpiry, ')
+          ..write('cardCvv: $cardCvv, ')
+          ..write('cardHolder: $cardHolder, ')
+          ..write('cardBrand: $cardBrand')
           ..write(')'))
         .toString();
   }
@@ -1282,6 +1478,11 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     color,
     icon,
     excludeFromTotal,
+    cardNumber,
+    cardExpiry,
+    cardCvv,
+    cardHolder,
+    cardBrand,
   );
   @override
   bool operator ==(Object other) =>
@@ -1294,7 +1495,12 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           other.archivedAt == this.archivedAt &&
           other.color == this.color &&
           other.icon == this.icon &&
-          other.excludeFromTotal == this.excludeFromTotal);
+          other.excludeFromTotal == this.excludeFromTotal &&
+          other.cardNumber == this.cardNumber &&
+          other.cardExpiry == this.cardExpiry &&
+          other.cardCvv == this.cardCvv &&
+          other.cardHolder == this.cardHolder &&
+          other.cardBrand == this.cardBrand);
 }
 
 class AccountsCompanion extends UpdateCompanion<AccountRow> {
@@ -1306,6 +1512,11 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
   final Value<int?> color;
   final Value<String?> icon;
   final Value<bool> excludeFromTotal;
+  final Value<String?> cardNumber;
+  final Value<String?> cardExpiry;
+  final Value<String?> cardCvv;
+  final Value<String?> cardHolder;
+  final Value<String?> cardBrand;
   const AccountsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -1315,6 +1526,11 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     this.color = const Value.absent(),
     this.icon = const Value.absent(),
     this.excludeFromTotal = const Value.absent(),
+    this.cardNumber = const Value.absent(),
+    this.cardExpiry = const Value.absent(),
+    this.cardCvv = const Value.absent(),
+    this.cardHolder = const Value.absent(),
+    this.cardBrand = const Value.absent(),
   });
   AccountsCompanion.insert({
     this.id = const Value.absent(),
@@ -1325,6 +1541,11 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     this.color = const Value.absent(),
     this.icon = const Value.absent(),
     this.excludeFromTotal = const Value.absent(),
+    this.cardNumber = const Value.absent(),
+    this.cardExpiry = const Value.absent(),
+    this.cardCvv = const Value.absent(),
+    this.cardHolder = const Value.absent(),
+    this.cardBrand = const Value.absent(),
   }) : name = Value(name),
        type = Value(type),
        openingBalanceCentavos = Value(openingBalanceCentavos);
@@ -1337,6 +1558,11 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Expression<int>? color,
     Expression<String>? icon,
     Expression<bool>? excludeFromTotal,
+    Expression<String>? cardNumber,
+    Expression<String>? cardExpiry,
+    Expression<String>? cardCvv,
+    Expression<String>? cardHolder,
+    Expression<String>? cardBrand,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1348,6 +1574,11 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       if (color != null) 'color': color,
       if (icon != null) 'icon': icon,
       if (excludeFromTotal != null) 'exclude_from_total': excludeFromTotal,
+      if (cardNumber != null) 'card_number': cardNumber,
+      if (cardExpiry != null) 'card_expiry': cardExpiry,
+      if (cardCvv != null) 'card_cvv': cardCvv,
+      if (cardHolder != null) 'card_holder': cardHolder,
+      if (cardBrand != null) 'card_brand': cardBrand,
     });
   }
 
@@ -1360,6 +1591,11 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Value<int?>? color,
     Value<String?>? icon,
     Value<bool>? excludeFromTotal,
+    Value<String?>? cardNumber,
+    Value<String?>? cardExpiry,
+    Value<String?>? cardCvv,
+    Value<String?>? cardHolder,
+    Value<String?>? cardBrand,
   }) {
     return AccountsCompanion(
       id: id ?? this.id,
@@ -1371,6 +1607,11 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       color: color ?? this.color,
       icon: icon ?? this.icon,
       excludeFromTotal: excludeFromTotal ?? this.excludeFromTotal,
+      cardNumber: cardNumber ?? this.cardNumber,
+      cardExpiry: cardExpiry ?? this.cardExpiry,
+      cardCvv: cardCvv ?? this.cardCvv,
+      cardHolder: cardHolder ?? this.cardHolder,
+      cardBrand: cardBrand ?? this.cardBrand,
     );
   }
 
@@ -1403,6 +1644,21 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     if (excludeFromTotal.present) {
       map['exclude_from_total'] = Variable<bool>(excludeFromTotal.value);
     }
+    if (cardNumber.present) {
+      map['card_number'] = Variable<String>(cardNumber.value);
+    }
+    if (cardExpiry.present) {
+      map['card_expiry'] = Variable<String>(cardExpiry.value);
+    }
+    if (cardCvv.present) {
+      map['card_cvv'] = Variable<String>(cardCvv.value);
+    }
+    if (cardHolder.present) {
+      map['card_holder'] = Variable<String>(cardHolder.value);
+    }
+    if (cardBrand.present) {
+      map['card_brand'] = Variable<String>(cardBrand.value);
+    }
     return map;
   }
 
@@ -1416,7 +1672,12 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
           ..write('archivedAt: $archivedAt, ')
           ..write('color: $color, ')
           ..write('icon: $icon, ')
-          ..write('excludeFromTotal: $excludeFromTotal')
+          ..write('excludeFromTotal: $excludeFromTotal, ')
+          ..write('cardNumber: $cardNumber, ')
+          ..write('cardExpiry: $cardExpiry, ')
+          ..write('cardCvv: $cardCvv, ')
+          ..write('cardHolder: $cardHolder, ')
+          ..write('cardBrand: $cardBrand')
           ..write(')'))
         .toString();
   }
@@ -7157,6 +7418,11 @@ typedef $$AccountsTableCreateCompanionBuilder =
       Value<int?> color,
       Value<String?> icon,
       Value<bool> excludeFromTotal,
+      Value<String?> cardNumber,
+      Value<String?> cardExpiry,
+      Value<String?> cardCvv,
+      Value<String?> cardHolder,
+      Value<String?> cardBrand,
     });
 typedef $$AccountsTableUpdateCompanionBuilder =
     AccountsCompanion Function({
@@ -7168,6 +7434,11 @@ typedef $$AccountsTableUpdateCompanionBuilder =
       Value<int?> color,
       Value<String?> icon,
       Value<bool> excludeFromTotal,
+      Value<String?> cardNumber,
+      Value<String?> cardExpiry,
+      Value<String?> cardCvv,
+      Value<String?> cardHolder,
+      Value<String?> cardBrand,
     });
 
 final class $$AccountsTableReferences
@@ -7280,6 +7551,31 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<bool> get excludeFromTotal => $composableBuilder(
     column: $table.excludeFromTotal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardNumber => $composableBuilder(
+    column: $table.cardNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardExpiry => $composableBuilder(
+    column: $table.cardExpiry,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardCvv => $composableBuilder(
+    column: $table.cardCvv,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardHolder => $composableBuilder(
+    column: $table.cardHolder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardBrand => $composableBuilder(
+    column: $table.cardBrand,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7407,6 +7703,31 @@ class $$AccountsTableOrderingComposer
     column: $table.excludeFromTotal,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get cardNumber => $composableBuilder(
+    column: $table.cardNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardExpiry => $composableBuilder(
+    column: $table.cardExpiry,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardCvv => $composableBuilder(
+    column: $table.cardCvv,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardHolder => $composableBuilder(
+    column: $table.cardHolder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardBrand => $composableBuilder(
+    column: $table.cardBrand,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AccountsTableAnnotationComposer
@@ -7447,6 +7768,27 @@ class $$AccountsTableAnnotationComposer
     column: $table.excludeFromTotal,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get cardNumber => $composableBuilder(
+    column: $table.cardNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cardExpiry => $composableBuilder(
+    column: $table.cardExpiry,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cardCvv =>
+      $composableBuilder(column: $table.cardCvv, builder: (column) => column);
+
+  GeneratedColumn<String> get cardHolder => $composableBuilder(
+    column: $table.cardHolder,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cardBrand =>
+      $composableBuilder(column: $table.cardBrand, builder: (column) => column);
 
   Expression<T> txnsRefs<T extends Object>(
     Expression<T> Function($$TxnsTableAnnotationComposer a) f,
@@ -7565,6 +7907,11 @@ class $$AccountsTableTableManager
                 Value<int?> color = const Value.absent(),
                 Value<String?> icon = const Value.absent(),
                 Value<bool> excludeFromTotal = const Value.absent(),
+                Value<String?> cardNumber = const Value.absent(),
+                Value<String?> cardExpiry = const Value.absent(),
+                Value<String?> cardCvv = const Value.absent(),
+                Value<String?> cardHolder = const Value.absent(),
+                Value<String?> cardBrand = const Value.absent(),
               }) => AccountsCompanion(
                 id: id,
                 name: name,
@@ -7574,6 +7921,11 @@ class $$AccountsTableTableManager
                 color: color,
                 icon: icon,
                 excludeFromTotal: excludeFromTotal,
+                cardNumber: cardNumber,
+                cardExpiry: cardExpiry,
+                cardCvv: cardCvv,
+                cardHolder: cardHolder,
+                cardBrand: cardBrand,
               ),
           createCompanionCallback:
               ({
@@ -7585,6 +7937,11 @@ class $$AccountsTableTableManager
                 Value<int?> color = const Value.absent(),
                 Value<String?> icon = const Value.absent(),
                 Value<bool> excludeFromTotal = const Value.absent(),
+                Value<String?> cardNumber = const Value.absent(),
+                Value<String?> cardExpiry = const Value.absent(),
+                Value<String?> cardCvv = const Value.absent(),
+                Value<String?> cardHolder = const Value.absent(),
+                Value<String?> cardBrand = const Value.absent(),
               }) => AccountsCompanion.insert(
                 id: id,
                 name: name,
@@ -7594,6 +7951,11 @@ class $$AccountsTableTableManager
                 color: color,
                 icon: icon,
                 excludeFromTotal: excludeFromTotal,
+                cardNumber: cardNumber,
+                cardExpiry: cardExpiry,
+                cardCvv: cardCvv,
+                cardHolder: cardHolder,
+                cardBrand: cardBrand,
               ),
           withReferenceMapper: (p0) => p0
               .map(

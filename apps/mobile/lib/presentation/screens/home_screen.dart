@@ -5,16 +5,15 @@ import '../../application/account_service.dart';
 import '../../application/providers.dart';
 import '../../application/transaction_service.dart';
 import '../../l10n/l10n.dart';
-import '../account_form.dart';
 import '../formats_scope.dart';
 import '../insights/dashboard_cards.dart';
+import '../insights/spending_donut_card.dart';
 import '../insights/spending_screen.dart';
 import '../insights/trend_screen.dart';
 import '../theme.dart';
-import '../wallet_card.dart';
+import '../wallet_carousel.dart';
 import '../widgets.dart';
 import 'accounts_screens.dart';
-import 'transaction_form_screen.dart';
 import '../tour/guided_tour.dart';
 import 'transactions_screen.dart';
 
@@ -89,11 +88,11 @@ class HomeScreen extends ConsumerWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1B66E8), Color(0xFF0A3794)],
+          colors: [Color(0xFF2E2E33), Color(0xFF0B0B0D)],
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x660A3794),
+            color: Color(0x66000000),
             blurRadius: 24,
             offset: Offset(0, 12),
           ),
@@ -122,7 +121,7 @@ class HomeScreen extends ConsumerWidget {
                       children: [
                         TextSpan(
                           text: formats.fraction(total),
-                          style: const TextStyle(color: Color(0xFFBBD4FF)),
+                          style: const TextStyle(color: Color(0xFFB4B4BB)),
                         ),
                       ],
                     ),
@@ -152,6 +151,7 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
 
+    final profileName = name;
     final walletRow = Column(
       key: tourKeys?.wallets,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,28 +173,16 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        // The cards scroll sideways; the row is as tall as its tallest card.
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
-              children: [
-                for (final wallet in wallets)
-                  WalletCard.of(
-                    context,
-                    wallet,
-                    typeLabel: (type) => accountTypeLabel(l10n, type),
-                    onTap: () => pwPush(context, AccountScreen(id: wallet.id)),
-                  ),
-                AddWalletCard(
-                  onTap: () => pwPush(context, const AccountEditScreen()),
-                ),
-              ],
-            ),
+        WalletCarousel(
+          wallets: wallets,
+          profileName: profileName,
+          onOpen: (wallet) => pwPush(context, AccountScreen(id: wallet.id)),
+          onAdd: () => pwPush(context, const AccountEditScreen()),
+        ),
+        Center(
+          child: Text(
+            l10n.pwCardFlipHint,
+            style: TextStyle(fontSize: 12, color: pw.muted),
           ),
         ),
       ],
@@ -227,12 +215,7 @@ class HomeScreen extends ConsumerWidget {
         ),
         balanceCard,
         walletRow,
-        PwButton(
-          key: tourKeys?.addButton,
-          label: l10n.pwAddTransaction,
-          icon: Icons.add_rounded,
-          onPressed: () => pwPush(context, const TransactionFormScreen()),
-        ),
+        const SpendingDonutCard(),
         PwPanel(
           child: Column(
             children: [

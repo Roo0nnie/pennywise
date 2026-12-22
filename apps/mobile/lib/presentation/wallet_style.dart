@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../application/account_service.dart';
+import '../domain/card_identity.dart';
 
 /// Colours a wallet card can have. All carry white text at 4.5:1 or better.
 const walletColors = <int>[
@@ -78,4 +79,20 @@ const walletPresets = <WalletPreset>[
   final hsl = HSLColor.fromColor(base);
   final dark = hsl.withLightness((hsl.lightness * 0.72).clamp(0, 1)).toColor();
   return (base, dark);
+}
+
+/// The network mark a new wallet starts with: cards get one, cash and
+/// e-wallets do not. The user can change it.
+CardBrand defaultCardBrand(AccountType type) => switch (type) {
+  AccountType.creditCard => CardBrand.visa,
+  AccountType.bank => CardBrand.mastercard,
+  _ => CardBrand.none,
+};
+
+/// The name printed on a card: the one the user typed, else their profile
+/// name, else the wallet name.
+String cardHolderName(AccountBalance wallet, String profileName) {
+  final holder = wallet.cardHolder?.trim() ?? '';
+  if (holder.isNotEmpty) return holder;
+  return profileName.trim().isNotEmpty ? profileName.trim() : wallet.name;
 }

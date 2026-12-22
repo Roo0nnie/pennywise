@@ -6,6 +6,7 @@ import '../../application/providers.dart';
 import '../../application/transaction_service.dart';
 import '../../l10n/l10n.dart';
 import '../account_form.dart';
+import '../bank_card.dart';
 import '../formats_scope.dart';
 import '../theme.dart';
 import '../wallet_style.dart';
@@ -143,6 +144,7 @@ class AccountScreen extends ConsumerWidget {
     final all = ref.watch(allAccountsProvider).value ?? const [];
     final account = all.where((a) => a.id == id).firstOrNull;
     if (account == null) return const PwScreen(child: SizedBox());
+    final profileName = ref.watch(profileProvider).value?.username ?? '';
     final query = TransactionQuery(accountId: id);
     final history =
         ref.watch(transactionsProvider((query, 5))).value ?? const [];
@@ -151,7 +153,27 @@ class AccountScreen extends ConsumerWidget {
       child: PwList(
         children: [
           PwHeader(account.name),
-          Center(child: PwAmount(account.balanceCentavos)),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: BankCard(
+                name: account.name,
+                holder: cardHolderName(account, profileName),
+                identity: account.card,
+                balanceCentavos: account.balanceCentavos,
+                color: walletColor(account),
+                brand: account.brand,
+                icon: walletIcon(account),
+                excluded: account.excludeFromTotal,
+              ),
+            ),
+          ),
+          Center(
+            child: Text(
+              l10n.pwCardFlipHint,
+              style: TextStyle(fontSize: 12, color: context.pw.muted),
+            ),
+          ),
           PwButton(
             label: l10n.pwReconcile,
             onPressed: () => pwPush(context, ReconcileScreen(id: id)),

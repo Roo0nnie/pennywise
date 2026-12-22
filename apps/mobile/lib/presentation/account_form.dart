@@ -1,13 +1,16 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/account_service.dart';
 import '../application/providers.dart';
+import '../domain/card_identity.dart';
 import '../l10n/l10n.dart';
 import 'amount_input.dart';
+import 'bank_card.dart';
 import 'formats_scope.dart';
 import 'theme.dart';
-import 'wallet_card.dart';
 import 'wallet_style.dart';
 import 'widgets.dart';
 
@@ -40,6 +43,15 @@ class _AccountFormState extends ConsumerState<AccountForm> {
   late int? _color = widget.account?.color;
   late String? _icon = widget.account?.icon;
   late bool _exclude = widget.account?.excludeFromTotal ?? false;
+  late final _holder = TextEditingController(text: widget.account?.cardHolder);
+
+  /// The network mark; null until chosen, then it follows the wallet type.
+  late CardBrand? _brand = widget.account?.brand;
+
+  /// The made-up details: the wallet's own, or fresh ones that the preview
+  /// shows and that are saved with a new wallet.
+  late final CardIdentity _identity =
+      widget.account?.card ?? CardIdentity.random(Random.secure());
   String? _nameError;
   String? _balanceError;
   bool _busy = false;
@@ -50,6 +62,7 @@ class _AccountFormState extends ConsumerState<AccountForm> {
     // The preview card follows the name as it is typed.
     _name.addListener(() => setState(() {}));
     _balance.addListener(() => setState(() {}));
+    _holder.addListener(() => setState(() {}));
   }
 
   @override
@@ -65,6 +78,7 @@ class _AccountFormState extends ConsumerState<AccountForm> {
   void dispose() {
     _name.dispose();
     _balance.dispose();
+    _holder.dispose();
     super.dispose();
   }
 
@@ -99,6 +113,8 @@ class _AccountFormState extends ConsumerState<AccountForm> {
         color: _color,
         icon: _icon,
         excludeFromTotal: _exclude,
+        cardHolder: _holder.text,
+        cardBrand: _brand ?? defaultCardBrand(_type),
       );
     } else {
       await service.create(
@@ -108,6 +124,9 @@ class _AccountFormState extends ConsumerState<AccountForm> {
         color: _color,
         icon: _icon,
         excludeFromTotal: _exclude,
+        cardHolder: _holder.text,
+        cardBrand: _brand ?? defaultCardBrand(_type),
+        card: _identity,
       );
     }
     if (mounted) widget.onSaved?.call();
@@ -163,6 +182,7 @@ class _AccountFormState extends ConsumerState<AccountForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final profileName = ref.watch(profileProvider).value?.username ?? '';
     final color = Color(_color ?? defaultWalletColor(_type));
     final icon = walletIcons[_icon] ?? walletIcons[defaultWalletIcon(_type)]!;
     // The preview follows the typed balance; a minus counts for credit cards.
@@ -178,14 +198,26 @@ class _AccountFormState extends ConsumerState<AccountForm> {
       spacing: 16,
       children: [
         Center(
-          child: WalletCard(
-            name: _name.text.trim().isEmpty ? l10n.pwAccountName : _name.text,
-            typeLabel: accountTypeLabel(l10n, _type),
-            balanceCentavos: balance,
-            color: color,
-            icon: icon,
-            excluded: _exclude,
-            width: 240,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: BankCard(
+              name: _name.text.trim().isEmpty ? l10n.pwAccountName : _name.text,
+              holder: _holder.text.trim().isNotEmpty
+                  ? _holder.text.trim()
+                  : (profileName.isNotEmpty ? profileName : _name.text),
+              identity: _identity,
+              balanceCentavos: balance,
+              color: color,
+              brand: _brand ?? defaultCardBrand(_type),
+              icon: icon,
+              excluded: _exclude,
+            ),
+          ),
+        ),
+        Center(
+          child: Text(
+            l10n.pwCardFlipHint,
+            style: TextStyle(fontSize: 12, color: context.pw.muted),
           ),
         ),
         if (widget.account == null) ...[
@@ -208,6 +240,15 @@ class _AccountFormState extends ConsumerState<AccountForm> {
           decoration: InputDecoration(
             labelText: l10n.pwAccountName,
             errorText: _nameError,
+          ),
+        ),
+        TextField(
+          controller: _holder,
+          textCapitalization: TextCapitalization.words,
+          maxLength: 26,
+          decoration: InputDecoration(
+            labelText: l10n.pwCardHolderField,
+            helperText: l10n.pwCardHolderHint,
           ),
         ),
         Wrap(
@@ -234,6 +275,23 @@ class _AccountFormState extends ConsumerState<AccountForm> {
             prefixText: '₱ ',
             errorText: _balanceError,
           ),
+        ),
+        Text(l10n.pwCardNetwork, style: TextStyle(color: context.pw.muted)),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final brand in CardBrand.values)
+              PwSurface(
+                onTap: () => setState(() => _brand = brand),
+                selected: brand == (_brand ?? defaultCardBrand(_type)),
+                child: Text(switch (brand) {
+                  CardBrand.visa => 'Visa',
+                  CardBrand.mastercard => 'Mastercard',
+                  CardBrand.none => l10n.pwCardNetworkNone,
+                }),
+              ),
+          ],
         ),
         Text(l10n.pwWalletColor, style: TextStyle(color: context.pw.muted)),
         _choices<int>(

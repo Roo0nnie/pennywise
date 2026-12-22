@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
@@ -28,12 +30,95 @@ class PwScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(gradient: context.pw.gradient),
-    child: Scaffold(
-      extendBody: true,
-      bottomNavigationBar: bottomBar,
-      body: SafeArea(bottom: false, child: child),
+    child: Stack(
+      children: [
+        const Positioned.fill(child: PwBackdrop()),
+        Scaffold(
+          extendBody: true,
+          bottomNavigationBar: bottomBar,
+          body: SafeArea(bottom: false, child: child),
+        ),
+      ],
     ),
   );
+}
+
+/// Soft glows behind a screen. Glass only reads as glass over something, so
+/// these give it colour to blur.
+class PwBackdrop extends StatelessWidget {
+  const PwBackdrop({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final blobs = context.pw.blobs;
+    Widget glow(Color color, double size) => DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(colors: [color, color.withAlpha(0)]),
+      ),
+      child: SizedBox.square(dimension: size),
+    );
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(top: -120, right: -140, child: glow(blobs[0], 420)),
+            Positioned(top: 300, left: -200, child: glow(blobs[1], 420)),
+            Positioned(bottom: -160, right: -120, child: glow(blobs[2], 380)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A frosted-glass surface: blurs what is behind it, with a faint tint, a
+/// hairline edge and a light sheen from the top left.
+class PwGlass extends StatelessWidget {
+  const PwGlass({
+    super.key,
+    required this.child,
+    this.radius = 22,
+    this.color,
+    this.blur = 24,
+    this.padding,
+  });
+
+  final Widget child;
+  final double radius;
+  final Color? color;
+  final double blur;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final pw = context.pw;
+    final shape = BorderRadius.circular(radius);
+    return ClipRRect(
+      borderRadius: shape,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color ?? pw.panel,
+            borderRadius: shape,
+            border: Border.all(color: pw.panelLine),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [pw.ink.withAlpha(20), pw.ink.withAlpha(0)],
+            ),
+          ),
+          // Keeps ink splashes of the children above the glass.
+          child: Material(
+            type: MaterialType.transparency,
+            child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Scrolling page body with the standard margins.
@@ -62,25 +147,13 @@ class PwPanel extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: context.pw.panel,
-    // Cards lift off the pale light background. In dark mode the panel is
-    // see-through, so a shadow would show through it.
-    elevation: Theme.of(context).brightness == Brightness.light ? 3 : 0,
-    shadowColor: const Color(0x330A3794),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(22),
-      side: BorderSide(color: context.pw.panelLine),
-    ),
-    child: Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      child: child,
-    ),
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: PwGlass(padding: const EdgeInsets.all(16), child: child),
   );
 }
 
-/// Tappable surface: glass by default, blue gradient when [selected].
+/// Tappable surface: glass by default, lime gradient when [selected].
 class PwSurface extends StatelessWidget {
   const PwSurface({
     super.key,
@@ -130,12 +203,12 @@ class PwSurface extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
-                  // White on the blue gradient in both themes.
+                  // Dark on the lime gradient in both themes.
                   child: selected
                       ? IconTheme.merge(
-                          data: const IconThemeData(color: Colors.white),
+                          data: IconThemeData(color: context.pw.onAccent),
                           child: DefaultTextStyle.merge(
-                            style: const TextStyle(color: Colors.white),
+                            style: TextStyle(color: context.pw.onAccent),
                             child: child,
                           ),
                         )
@@ -150,7 +223,7 @@ class PwSurface extends StatelessWidget {
   }
 }
 
-/// The main action: tall gradient button with a blue glow.
+/// The main action: tall gradient button with a lime glow.
 class PwButton extends StatelessWidget {
   const PwButton({super.key, required this.label, this.onPressed, this.icon});
 
@@ -166,7 +239,7 @@ class PwButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x610A6EFF),
+            color: Color(0x4DC8EC3A),
             blurRadius: 28,
             offset: Offset(0, 10),
           ),

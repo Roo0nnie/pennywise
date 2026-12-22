@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens of the Penny Wise look: blue gradient and glass surfaces.
+/// Design tokens of the Penny Wise look: black and white glass with a single
+/// lime accent.
 @immutable
 class PwPalette extends ThemeExtension<PwPalette> {
   const PwPalette({
@@ -9,6 +10,8 @@ class PwPalette extends ThemeExtension<PwPalette> {
     required this.muted,
     required this.faded,
     required this.accent,
+    required this.accentFill,
+    required this.onAccent,
     required this.hero,
     required this.up,
     required this.over,
@@ -18,56 +21,69 @@ class PwPalette extends ThemeExtension<PwPalette> {
     required this.panelLine,
     required this.navBar,
     required this.background,
+    required this.blobs,
   });
 
-  final Color ink, dim, muted, faded, accent, hero, up, over;
-  final Color glass, glassLine, panel, panelLine, navBar;
+  /// [accent] is the accent as text or an icon on the page background: lime on
+  /// black, a deep olive on white. [accentFill] is the lime itself, for fills,
+  /// with [onAccent] on top of it.
+  final Color ink, dim, muted, faded, accent, accentFill, onAccent, hero;
+  final Color up, over, glass, glassLine, panel, panelLine, navBar;
   final List<Color> background;
+
+  /// Soft glows behind the page; they give the glass something to blur.
+  final List<Color> blobs;
 
   static const dark = PwPalette(
     ink: Color(0xFFFFFFFF),
-    dim: Color(0xFFE2EBFC),
-    muted: Color(0xFFC9D8F4),
-    faded: Color(0xFFC9DCFB),
-    accent: Color(0xFFA0DEFF),
-    hero: Color(0xFFBFE6FF),
+    dim: Color(0xFFE8E8EA),
+    muted: Color(0xFFB4B4BB),
+    faded: Color(0xFF9A9AA2),
+    accent: Color(0xFFD4F54A),
+    accentFill: Color(0xFFD4F54A),
+    onAccent: Color(0xFF0B0B0D),
+    hero: Color(0xFFFFFFFF),
     up: Color(0xFF4FE0A0),
-    over: Color(0xFFFFC4C4),
-    glass: Color(0x12FFFFFF),
-    glassLine: Color(0x1FFFFFFF),
-    panel: Color(0xA8060E22),
-    panelLine: Color(0x248CB4FF),
-    navBar: Color(0xE014244A),
+    over: Color(0xFFFF9C9C),
+    glass: Color(0x14FFFFFF),
+    glassLine: Color(0x29FFFFFF),
+    panel: Color(0x17FFFFFF),
+    panelLine: Color(0x26FFFFFF),
+    navBar: Color(0x99161618),
     background: [
-      Color(0xFF1B5BD0),
-      Color(0xFF0B3C9E),
-      Color(0xFF08245F),
-      Color(0xFF040B1F),
-      Color(0xFF02060F),
+      Color(0xFF17171A),
+      Color(0xFF111113),
+      Color(0xFF0B0B0D),
+      Color(0xFF070708),
+      Color(0xFF050506),
     ],
+    blobs: [Color(0x38D4F54A), Color(0x24FFFFFF), Color(0x1FB6C2FF)],
   );
 
   static const light = PwPalette(
-    ink: Color(0xFF0A1A3F),
-    dim: Color(0xFF2C3E66),
-    muted: Color(0xFF3F5078),
-    faded: Color(0xFF34508A),
-    accent: Color(0xFF0A4FB8),
-    hero: Color(0xFF0A3D91),
-    up: Color(0xFF075E37),
+    ink: Color(0xFF0B0B0D),
+    dim: Color(0xFF2B2B30),
+    muted: Color(0xFF4F4F56),
+    faded: Color(0xFF66666E),
+    accent: Color(0xFF4A5E00),
+    accentFill: Color(0xFFC8EC3A),
+    onAccent: Color(0xFF0B0B0D),
+    hero: Color(0xFF0B0B0D),
+    up: Color(0xFF0B6B3F),
     over: Color(0xFFA3201A),
-    glass: Color(0xB3FFFFFF),
-    glassLine: Color(0x330A49B8),
-    panel: Color(0xD9FFFFFF),
-    panelLine: Color(0x290A49B8),
-    navBar: Color(0xF2FFFFFF),
+    glass: Color(0x99FFFFFF),
+    glassLine: Color(0x1F000000),
+    panel: Color(0xA6FFFFFF),
+    panelLine: Color(0x1A000000),
+    navBar: Color(0xCCFFFFFF),
     background: [
-      Color(0xFF9ACBFF),
-      Color(0xFFC4E0FF),
-      Color(0xFFE2EFFF),
-      Color(0xFFF2F7FF),
-      Color(0xFFF7FAFF),
+      Color(0xFFFFFFFF),
+      Color(0xFFF7F7F9),
+      Color(0xFFEFEFF2),
+      Color(0xFFEAEAEE),
+      Color(0xFFE5E5EA),
     ],
+    blobs: [Color(0x80C8EC3A), Color(0x33000000), Color(0x40B6C2FF)],
   );
 
   RadialGradient get gradient => RadialGradient(
@@ -89,11 +105,12 @@ extension PwPaletteContext on BuildContext {
   PwPalette get pw => Theme.of(this).extension<PwPalette>()!;
 }
 
-/// Blue used for the selected state and main actions, with white text.
+/// Lime used for the selected state and main actions, with dark text
+/// ([PwPalette.onAccent]).
 const pwActiveGradient = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFF0B6FD6), Color(0xFF0B63E6), Color(0xFF0A49B8)],
+  colors: [Color(0xFFDDF85F), Color(0xFFD2F443), Color(0xFFC3E52E)],
   stops: [0, 0.55, 1],
 );
 
@@ -101,10 +118,17 @@ ThemeData pwTheme(Brightness brightness) {
   final palette = brightness == Brightness.dark
       ? PwPalette.dark
       : PwPalette.light;
+  final dark = brightness == Brightness.dark;
+  // Monochrome keeps every Material surface grey; only the accent has colour.
   final scheme = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF1C9BFF),
+    seedColor: palette.accentFill,
     brightness: brightness,
-  ).copyWith(surface: palette.background[3]);
+    dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
+  ).copyWith(
+    primary: palette.accent,
+    onPrimary: dark ? palette.onAccent : Colors.white,
+    surface: palette.background[3],
+  );
   OutlineInputBorder border(Color color) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(18),
     borderSide: BorderSide(color: color),

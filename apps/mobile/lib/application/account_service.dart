@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 
 import '../data/database.dart';
+import '../domain/card_identity.dart';
 import 'goal_service.dart';
 import 'recurring_service.dart';
 import 'transaction_service.dart';
@@ -18,6 +21,11 @@ class AccountBalance {
     this.color,
     this.icon,
     this.excludeFromTotal = false,
+    this.cardNumber,
+    this.cardExpiry,
+    this.cardCvv,
+    this.cardHolder,
+    this.cardBrand,
   });
 
   final int id;
@@ -34,6 +42,26 @@ class AccountBalance {
 
   /// Left out of the total balance on Home.
   final bool excludeFromTotal;
+
+  /// The made-up card details, the name printed on the card and the network
+  /// mark. Null on a wallet saved before cards had details.
+  final String? cardNumber;
+  final String? cardExpiry;
+  final String? cardCvv;
+  final String? cardHolder;
+  final String? cardBrand;
+
+  /// The details to print: the stored ones, or a fixed set derived from the
+  /// id when the wallet has none yet.
+  CardIdentity get card {
+    final number = cardNumber, expiry = cardExpiry, cvv = cardCvv;
+    if (number != null && expiry != null && cvv != null) {
+      return CardIdentity(number: number, expiry: expiry, cvv: cvv);
+    }
+    return CardIdentity.fallback(id);
+  }
+
+  CardBrand get brand => CardBrand.fromKey(cardBrand);
 }
 
 /// The balance Home shows: every active wallet the user has not left out.
@@ -57,8 +85,12 @@ class AccountService {
     int? color,
     String? icon,
     bool excludeFromTotal = false,
+    String? cardHolder,
+    CardBrand? cardBrand,
+    CardIdentity? card,
   }) {
     final trimmed = _validate(name, type, openingBalanceCentavos);
+    final identity = card ?? CardIdentity.random(Random.secure());
     return db.runMutation('create', 'account', () async {
       final id = await db
           .into(db.accounts)
@@ -70,6 +102,11 @@ class AccountService {
               color: Value(color),
               icon: Value(icon),
               excludeFromTotal: Value(excludeFromTotal),
+              cardNumber: Value(identity.number),
+              cardExpiry: Value(identity.expiry),
+              cardCvv: Value(identity.cvv),
+              cardHolder: Value(_holder(cardHolder)),
+              cardBrand: Value(cardBrand?.name),
             ),
           );
       return Change(id, entityId: id, after: _values(await _get(id)));
@@ -84,6 +121,8 @@ class AccountService {
     int? color,
     String? icon,
     bool excludeFromTotal = false,
+    String? cardHolder,
+    CardBrand? cardBrand,
   }) {
     final trimmed = _validate(name, type, openingBalanceCentavos);
     return _change(
@@ -95,6 +134,8 @@ class AccountService {
         color: Value(color),
         icon: Value(icon),
         excludeFromTotal: Value(excludeFromTotal),
+        cardHolder: Value(_holder(cardHolder)),
+        cardBrand: Value(cardBrand?.name),
       ),
     );
   }
@@ -140,6 +181,8 @@ class AccountService {
       .customSelect(
         'SELECT a.id, a.name, a.type, a.opening_balance_centavos AS opening, '
         'a.archived_at, a.color, a.icon, a.exclude_from_total, '
+        'a.card_number, a.card_expiry, a.card_cvv, a.card_holder, '
+        'a.card_brand, '
         'a.opening_balance_centavos + '
         "COALESCE(SUM(CASE t.flow WHEN 'in' THEN t.amount_centavos "
         'ELSE -t.amount_centavos END), 0) AS balance '
@@ -161,9 +204,20 @@ class AccountService {
               color: row.readNullable<int>('color'),
               icon: row.readNullable<String>('icon'),
               excludeFromTotal: row.read<int>('exclude_from_total') != 0,
+              cardNumber: row.readNullable<String>('card_number'),
+              cardExpiry: row.readNullable<String>('card_expiry'),
+              cardCvv: row.readNullable<String>('card_cvv'),
+              cardHolder: row.readNullable<String>('card_holder'),
+              cardBrand: row.readNullable<String>('card_brand'),
             ),
         ],
       );
+
+  /// The name on the card, trimmed; null when left empty.
+  String? _holder(String? name) {
+    final trimmed = name?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
 
   String _validate(String name, AccountType type, int opening) {
     final trimmed = name.trim();
@@ -199,5 +253,9 @@ class AccountService {
     'color': row.color,
     'icon': row.icon,
     'exclude_from_total': row.excludeFromTotal,
+    // The card number, expiry and code stay out of the audit trail, which can
+    // be exported. The name and network are the user's own choices.
+    'card_holder': row.cardHolder,
+    'card_brand': row.cardBrand,
   };
 }

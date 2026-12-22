@@ -1689,10 +1689,415 @@ i1.GeneratedColumn<int> _column_64(String aliasedName) =>
           'NOT NULL DEFAULT 0 CHECK (exclude_from_total IN (0, 1))',
       defaultValue: const i1.CustomExpression('0'),
     );
+
+final class Schema5 extends i0.VersionedSchema {
+  Schema5({required super.database}) : super(version: 5);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    profile,
+    appSetting,
+    auditLog,
+    account,
+    category,
+    txn,
+    txnSplit,
+    tag,
+    txnTag,
+    budget,
+    goal,
+    goalEntry,
+    recurringSchedule,
+    recurringException,
+    txnRecurring,
+    txnOccurredAt,
+    txnAccount,
+    txnCategory,
+    txnPayee,
+    txnAmount,
+    txnGroup,
+    txnEntered,
+    txnSplitTxn,
+    txnSplitCategory,
+    txnTagTag,
+    goalEntryGoal,
+  ];
+  late final Shape0 profile = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'profile',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [_column_0, _column_1, _column_2],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 appSetting = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'app_setting',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY ("key")'],
+      columns: [_column_3, _column_4],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 auditLog = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'audit_log',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape16 account = Shape16(
+    source: i0.VersionedTable(
+      entityName: 'account',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_5,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_62,
+        _column_63,
+        _column_64,
+        _column_65,
+        _column_66,
+        _column_67,
+        _column_68,
+        _column_69,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 category = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'category',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_5,
+        _column_16,
+        _column_12,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_15,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 txn = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'txn',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_5,
+        _column_13,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_2,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_36,
+        _column_37,
+        _column_38,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 txnSplit = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'txn_split',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_5, _column_32, _column_33, _column_23],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 tag = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'tag',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_5, _column_12, _column_34],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 txnTag = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'txn_tag',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (txn_id, tag_id)'],
+      columns: [_column_32, _column_35],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 budget = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'budget',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_5,
+        _column_26,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 goal = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'goal',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_5,
+        _column_12,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_51,
+        _column_15,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 goalEntry = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'goal_entry',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_5,
+        _column_52,
+        _column_17,
+        _column_23,
+        _column_24,
+        _column_28,
+        _column_30,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 recurringSchedule = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'recurring_schedule',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_5,
+        _column_17,
+        _column_23,
+        _column_25,
+        _column_33,
+        _column_27,
+        _column_28,
+        _column_53,
+        _column_54,
+        _column_55,
+        _column_56,
+        _column_57,
+        _column_58,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape14 recurringException = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'recurring_exception',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (schedule_id, due_date)'],
+      columns: [
+        _column_59,
+        _column_60,
+        _column_17,
+        _column_61,
+        _column_26,
+        _column_28,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index txnRecurring = i1.Index(
+    'txn_recurring',
+    'CREATE UNIQUE INDEX txn_recurring ON txn (recurring_schedule_id, recurring_due_date)',
+  );
+  final i1.Index txnOccurredAt = i1.Index(
+    'txn_occurred_at',
+    'CREATE INDEX txn_occurred_at ON txn (occurred_at)',
+  );
+  final i1.Index txnAccount = i1.Index(
+    'txn_account',
+    'CREATE INDEX txn_account ON txn (account_id)',
+  );
+  final i1.Index txnCategory = i1.Index(
+    'txn_category',
+    'CREATE INDEX txn_category ON txn (category_id)',
+  );
+  final i1.Index txnPayee = i1.Index(
+    'txn_payee',
+    'CREATE INDEX txn_payee ON txn (payee_normalized)',
+  );
+  final i1.Index txnAmount = i1.Index(
+    'txn_amount',
+    'CREATE INDEX txn_amount ON txn (amount_centavos)',
+  );
+  final i1.Index txnGroup = i1.Index(
+    'txn_group',
+    'CREATE INDEX txn_group ON txn (transfer_group_id)',
+  );
+  final i1.Index txnEntered = i1.Index(
+    'txn_entered',
+    'CREATE INDEX txn_entered ON txn (account_id, created_at)',
+  );
+  final i1.Index txnSplitTxn = i1.Index(
+    'txn_split_txn',
+    'CREATE INDEX txn_split_txn ON txn_split (txn_id)',
+  );
+  final i1.Index txnSplitCategory = i1.Index(
+    'txn_split_category',
+    'CREATE INDEX txn_split_category ON txn_split (category_id)',
+  );
+  final i1.Index txnTagTag = i1.Index(
+    'txn_tag_tag',
+    'CREATE INDEX txn_tag_tag ON txn_tag (tag_id)',
+  );
+  final i1.Index goalEntryGoal = i1.Index(
+    'goal_entry_goal',
+    'CREATE INDEX goal_entry_goal ON goal_entry (goal_id)',
+  );
+}
+
+class Shape16 extends i0.VersionedTable {
+  Shape16({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get type =>
+      columnsByName['type']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get openingBalanceCentavos =>
+      columnsByName['opening_balance_centavos']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get archivedAt =>
+      columnsByName['archived_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get color =>
+      columnsByName['color']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get icon =>
+      columnsByName['icon']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get excludeFromTotal =>
+      columnsByName['exclude_from_total']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get cardNumber =>
+      columnsByName['card_number']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get cardExpiry =>
+      columnsByName['card_expiry']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get cardCvv =>
+      columnsByName['card_cvv']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get cardHolder =>
+      columnsByName['card_holder']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get cardBrand =>
+      columnsByName['card_brand']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_65(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'card_number',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_66(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'card_expiry',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_67(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'card_cvv',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_68(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'card_holder',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_69(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'card_brand',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1711,6 +2116,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from3To4(migrator, schema);
         return 4;
+      case 4:
+        final schema = Schema5(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from4To5(migrator, schema);
+        return 5;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1721,10 +2131,12 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
     from2To3: from2To3,
     from3To4: from3To4,
+    from4To5: from4To5,
   ),
 );
