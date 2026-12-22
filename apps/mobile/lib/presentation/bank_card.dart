@@ -64,9 +64,9 @@ class BankCardState extends State<BankCard>
   bool get isFlipped => _turn.value > 0.5;
 
   @override
-  void didUpdateWidget(BankCard old) {
-    super.didUpdateWidget(old);
-    if (old.flipped != widget.flipped) _animateTo(widget.flipped);
+  void didUpdateWidget(BankCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.flipped != widget.flipped) _animateTo(widget.flipped);
   }
 
   @override

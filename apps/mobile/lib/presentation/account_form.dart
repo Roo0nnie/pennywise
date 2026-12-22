@@ -46,9 +46,7 @@ class _AccountFormState extends ConsumerState<AccountForm> {
   late final _holder = TextEditingController(text: widget.account?.cardHolder);
 
   /// The network mark; null until chosen, then it follows the wallet type.
-  late CardBrand? _brand = widget.account == null
-      ? null
-      : widget.account!.brand;
+  late CardBrand? _brand = widget.account?.brand;
 
   /// The made-up details: the wallet's own, or fresh ones that the preview
   /// shows and that are saved with a new wallet.

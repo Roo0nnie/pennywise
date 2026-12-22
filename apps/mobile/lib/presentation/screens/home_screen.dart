@@ -7,6 +7,7 @@ import '../../application/transaction_service.dart';
 import '../../l10n/l10n.dart';
 import '../formats_scope.dart';
 import '../insights/dashboard_cards.dart';
+import '../insights/spending_donut_card.dart';
 import '../insights/spending_screen.dart';
 import '../insights/trend_screen.dart';
 import '../theme.dart';
@@ -214,6 +215,7 @@ class HomeScreen extends ConsumerWidget {
         ),
         balanceCard,
         walletRow,
+        const SpendingDonutCard(),
         PwPanel(
           child: Column(
             children: [
