@@ -66,6 +66,24 @@ class Accounts extends Table {
   /// A wallet left out of the total balance on Home, such as savings.
   BoolColumn get excludeFromTotal =>
       boolean().withDefault(const Constant(false))();
+
+  // The made-up details printed on the wallet card. Random and decorative:
+  // nothing is linked to a bank. Null on a row saved before they existed.
+
+  /// 16 digits, no spaces.
+  TextColumn get cardNumber => text().nullable()();
+
+  /// `MM/YY`.
+  TextColumn get cardExpiry => text().nullable()();
+
+  /// 3 digits.
+  TextColumn get cardCvv => text().nullable()();
+
+  /// The name the user wants printed on the card. Null: the profile name.
+  TextColumn get cardHolder => text().nullable()();
+
+  /// `visa`, `mastercard` or `none`.
+  TextColumn get cardBrand => text().nullable()();
 }
 
 @DataClassName('CategoryRow')
@@ -296,7 +314,7 @@ class AppDatabase extends _$AppDatabase {
   final DateTime Function() now;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -359,6 +377,27 @@ class AppDatabase extends _$AppDatabase {
       await m.addColumn(schema.account, schema.account.color);
       await m.addColumn(schema.account, schema.account.icon);
       await m.addColumn(schema.account, schema.account.excludeFromTotal);
+    },
+    from4To5: (m, schema) async {
+      await m.addColumn(schema.account, schema.account.cardNumber);
+      await m.addColumn(schema.account, schema.account.cardExpiry);
+      await m.addColumn(schema.account, schema.account.cardCvv);
+      await m.addColumn(schema.account, schema.account.cardHolder);
+      await m.addColumn(schema.account, schema.account.cardBrand);
+      // Every wallet already saved gets card details of its own, once.
+      // First digit 4 or 5, never checked for validity: it is not a real card.
+      await customStatement(
+        'UPDATE account SET '
+        "card_number = (4 + abs(random()) % 2) || printf('%015d', "
+        'abs(random()) % 1000000000000000), '
+        "card_expiry = printf('%02d/%02d', 1 + abs(random()) % 12, "
+        "(CAST(strftime('%Y', 'now') AS INTEGER) + 2 + abs(random()) % 4) "
+        '% 100), '
+        "card_cvv = printf('%03d', abs(random()) % 1000), "
+        'card_brand = CASE type '
+        "WHEN 'creditCard' THEN 'visa' WHEN 'bank' THEN 'mastercard' "
+        "ELSE 'none' END",
+      );
     },
   )(m, from, to);
 

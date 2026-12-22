@@ -113,7 +113,7 @@ void main() {
             .text,
         'Maya',
       );
-      await tester.enterText(find.byType(TextField).at(1), '2000');
+      await tester.enterText(find.byType(TextField).at(2), '2000');
       // The amount is written with its thousands separator as it is typed.
       expect(find.text('2,000'), findsOneWidget);
       // The card preview follows the balance too.
@@ -136,7 +136,7 @@ void main() {
 
       await h.tapText('Add wallet');
       await tester.enterText(find.byType(TextField).first, 'Rainy day');
-      await tester.enterText(find.byType(TextField).at(1), '500');
+      await tester.enterText(find.byType(TextField).at(2), '500');
       await h.tapText('Leave out of total balance');
       await h.tapText('Save wallet');
 

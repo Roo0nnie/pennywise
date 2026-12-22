@@ -54,6 +54,34 @@ void main() {
     await db.close();
   });
 
+  test('every wallet saved before cards gets its own card details', () async {
+    final schema = await verifier.schemaAt(4);
+    for (final statement in [
+      "INSERT INTO account (id, name, type, opening_balance_centavos) "
+          "VALUES (1, 'Cash', 'cash', 0)",
+      "INSERT INTO account (id, name, type, opening_balance_centavos) "
+          "VALUES (2, 'BPI', 'bank', 0)",
+      "INSERT INTO account (id, name, type, opening_balance_centavos) "
+          "VALUES (3, 'Card', 'creditCard', 0)",
+    ]) {
+      schema.rawDatabase.execute(statement);
+    }
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, current);
+
+    final rows = await db.select(db.accounts).get();
+    expect(rows, hasLength(3));
+    for (final row in rows) {
+      expect(row.cardNumber, matches(RegExp(r'^[45]\d{15}$')));
+      expect(row.cardExpiry, matches(RegExp(r'^(0[1-9]|1[0-2])/\d{2}$')));
+      expect(row.cardCvv, matches(RegExp(r'^\d{3}$')));
+      expect(row.cardHolder == null, isTrue);
+    }
+    expect(rows.map((r) => r.cardBrand), ['none', 'mastercard', 'visa']);
+    expect(rows.map((r) => r.cardNumber).toSet(), hasLength(3));
+    await db.close();
+  });
+
   test('a failed upgrade keeps the old version and data', () async {
     final store = temporaryStore();
     final key = 'ab' * 32;
