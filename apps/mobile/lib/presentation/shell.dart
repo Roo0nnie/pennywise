@@ -83,14 +83,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         child: PwScreen(
           bottomBar: SafeArea(
             minimum: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-            child: Container(
+            child: PwGlass(
               key: _tourKeys.nav,
+              radius: 36,
+              color: context.pw.navBar,
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: context.pw.navBar,
-                borderRadius: BorderRadius.circular(36),
-                border: Border.all(color: context.pw.panelLine),
-              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -114,7 +111,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                             minHeight: 52,
                           ),
                           color: index == _index
-                              ? Colors.white
+                              ? context.pw.onAccent
                               : context.pw.dim,
                           onPressed: () => setState(() => _index = index),
                           icon: Icon(icon),

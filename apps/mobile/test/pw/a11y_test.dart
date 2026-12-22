@@ -228,8 +228,10 @@ void main() {
         }
       }
     }
+    // Dark text sits on the lime of selected states and the main button.
     for (final c in pwActiveGradient.colors) {
-      expect(ratio(Colors.white, c), greaterThanOrEqualTo(4.5));
+      expect(ratio(PwPalette.dark.onAccent, c), greaterThanOrEqualTo(4.5));
+      expect(ratio(PwPalette.light.onAccent, c), greaterThanOrEqualTo(4.5));
     }
   });
 

@@ -89,11 +89,11 @@ class HomeScreen extends ConsumerWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1B66E8), Color(0xFF0A3794)],
+          colors: [Color(0xFF2E2E33), Color(0xFF0B0B0D)],
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x660A3794),
+            color: Color(0x66000000),
             blurRadius: 24,
             offset: Offset(0, 12),
           ),
@@ -122,7 +122,7 @@ class HomeScreen extends ConsumerWidget {
                       children: [
                         TextSpan(
                           text: formats.fraction(total),
-                          style: const TextStyle(color: Color(0xFFBBD4FF)),
+                          style: const TextStyle(color: Color(0xFFB4B4BB)),
                         ),
                       ],
                     ),

@@ -191,10 +191,13 @@ void main() {
     await app.start(await _seeded(tester));
     await app.tapOn(find.byTooltip('More'));
     await app.tap('Settings');
-    await app.tap('Follow device');
-    await app.tap('Dark');
-    final context = tester.element(find.text('Appearance'));
+    // Dark is the default, so it is the value the dropdown shows.
+    var context = tester.element(find.text('Appearance'));
     expect(Theme.of(context).brightness, Brightness.dark);
+    await app.tap('Dark');
+    await app.tap('Light');
+    context = tester.element(find.text('Appearance'));
+    expect(Theme.of(context).brightness, Brightness.light);
     await app.stop();
   });
 
