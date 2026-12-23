@@ -111,7 +111,9 @@ class BankCardState extends State<BankCard>
                 : l10n.pwCardFront(
                     widget.name,
                     card.last4,
-                    formats.money(widget.balanceCentavos),
+                    formats.hideAmounts
+                        ? l10n.pwAmountHidden
+                        : formats.money(widget.balanceCentavos),
                   );
             return Semantics(
               button: true,

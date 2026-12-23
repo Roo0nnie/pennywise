@@ -7,9 +7,11 @@ import '../../application/transaction_service.dart';
 import '../../data/database.dart';
 import '../../domain/money.dart';
 import '../../l10n/l10n.dart';
+import '../../core/theme/app_styles.dart';
 import '../formats_scope.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'categories_screens.dart';
 import 'split_and_tags.dart';
 
 const _keys = [
@@ -268,6 +270,14 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  Future<void> _newCategory() async {
+    final kind = _kind;
+    final id = await Navigator.of(context).push<int>(
+      MaterialPageRoute(builder: (_) => CategoryEditScreen(kind: kind)),
+    );
+    if (id != null && mounted) setState(() => _category[kind] = id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -401,6 +411,17 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
                         selected: c.id == category,
                         child: Text(c.name),
                       ),
+                    PwSurface(
+                      onTap: _newCategory,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: AppSpacing.s4,
+                        children: [
+                          const Icon(Icons.add_rounded, size: 18),
+                          Flexible(child: Text(l10n.pwNewCategory)),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),

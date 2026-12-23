@@ -26,7 +26,11 @@ class Preferences {
     this.formats = const AppFormats(),
     this.monthStartDay = 1,
     this.notifications = const NotificationPrefs(),
+    this.hideHomeAmounts = false,
   });
+
+  /// Whether Home masks every peso amount.
+  final bool hideHomeAmounts;
 
   final NotificationPrefs notifications;
 
@@ -72,6 +76,7 @@ class SettingsService {
         goals: values['notify_goal'] != 'off',
         defaultLeadDays: lead != null && lead >= 1 && lead <= 7 ? lead : null,
       ),
+      hideHomeAmounts: values['hide_home_amounts'] == 'on',
       monthStartDay: startDay >= 1 && startDay <= 28 ? startDay : 1,
       theme: pick(ThemeChoice.values, 'theme', ThemeChoice.dark),
       formats: AppFormats(
@@ -150,6 +155,10 @@ class SettingsService {
 
   Future<void> setPrivacyMode(bool enabled) =>
       _set('privacy_mode', _onOff(enabled));
+
+  /// A view toggle flipped often, so it is not audited.
+  Future<void> setHideHomeAmounts(bool hide) =>
+      setState('hide_home_amounts', _onOff(hide));
 
   static String _onOff(bool value) => value ? 'on' : 'off';
 

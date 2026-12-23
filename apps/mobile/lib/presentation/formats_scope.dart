@@ -12,7 +12,8 @@ class FormatsScope extends InheritedWidget {
   bool updateShouldNotify(FormatsScope old) =>
       formats.dateStyle != old.formats.dateStyle ||
       formats.numberStyle != old.formats.numberStyle ||
-      formats.firstDayOfWeek != old.formats.firstDayOfWeek;
+      formats.firstDayOfWeek != old.formats.firstDayOfWeek ||
+      formats.hideAmounts != old.formats.hideAmounts;
 }
 
 extension FormatsContext on BuildContext {
