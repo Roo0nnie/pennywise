@@ -264,6 +264,22 @@ void main() {
     await app.stop();
   });
 
+  testWidgets('a category added from the transaction form is selected', (
+    tester,
+  ) async {
+    final app = _App(tester);
+    await app.start(await _seeded(tester));
+    await app.tapOn(find.byTooltip('Add transaction'));
+    await app.tap('New category');
+    await tester.enterText(find.byType(TextField).first, 'Pets');
+    await app.tap('Save');
+    expect(
+      tester.getSemantics(find.text('Pets')),
+      isSemantics(isSelected: true),
+    );
+    await app.stop();
+  });
+
   testWidgets('dragging a category reorders it', (tester) async {
     final app = _App(tester);
     await app.start(await _seeded(tester));

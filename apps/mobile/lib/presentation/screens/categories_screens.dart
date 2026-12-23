@@ -124,9 +124,12 @@ class CategoriesScreen extends ConsumerWidget {
 }
 
 class CategoryEditScreen extends ConsumerStatefulWidget {
-  const CategoryEditScreen({super.key, this.category});
+  const CategoryEditScreen({super.key, this.category, this.kind});
 
   final CategoryRow? category;
+
+  /// Fixes the kind of a new category; it then pops with the new id.
+  final CategoryKind? kind;
 
   @override
   ConsumerState<CategoryEditScreen> createState() => _CategoryEditState();
@@ -135,7 +138,7 @@ class CategoryEditScreen extends ConsumerStatefulWidget {
 class _CategoryEditState extends ConsumerState<CategoryEditScreen> {
   late final _name = TextEditingController(text: widget.category?.name);
   late var _kind = widget.category == null
-      ? CategoryKind.expense
+      ? widget.kind ?? CategoryKind.expense
       : CategoryKind.values.byName(widget.category!.kind);
   late int _color = widget.category?.color ?? _colors.first;
   late String _icon = widget.category?.icon ?? categoryIcons.keys.first;
@@ -155,6 +158,7 @@ class _CategoryEditState extends ConsumerState<CategoryEditScreen> {
       return;
     }
     final service = ref.read(categoryServiceProvider);
+    int? created;
     try {
       if (widget.category case final c?) {
         await service.update(
@@ -164,7 +168,7 @@ class _CategoryEditState extends ConsumerState<CategoryEditScreen> {
           icon: _icon,
         );
       } else {
-        await service.create(
+        created = await service.create(
           name: _name.text,
           kind: _kind,
           color: _color,
@@ -176,7 +180,7 @@ class _CategoryEditState extends ConsumerState<CategoryEditScreen> {
       if (mounted) setState(() => _error = l10n.pwDuplicateCategory);
       return;
     }
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) Navigator.of(context).pop(created);
   }
 
   Future<void> _delete(CategoryRow category, List<CategoryRow> all) async {
@@ -263,26 +267,27 @@ class _CategoryEditState extends ConsumerState<CategoryEditScreen> {
             ),
           ),
           if (category == null) ...[
-            Row(
-              spacing: 8,
-              children: [
-                for (final kind in CategoryKind.values)
-                  Expanded(
-                    child: PwSurface(
-                      selected: kind == _kind,
-                      onTap: () => setState(() {
-                        _kind = kind;
-                        _parent = null;
-                      }),
-                      child: Text(
-                        kind == CategoryKind.expense
-                            ? l10n.pwExpense
-                            : l10n.pwIncome,
+            if (widget.kind == null)
+              Row(
+                spacing: 8,
+                children: [
+                  for (final kind in CategoryKind.values)
+                    Expanded(
+                      child: PwSurface(
+                        selected: kind == _kind,
+                        onTap: () => setState(() {
+                          _kind = kind;
+                          _parent = null;
+                        }),
+                        child: Text(
+                          kind == CategoryKind.expense
+                              ? l10n.pwExpense
+                              : l10n.pwIncome,
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              ),
             DropdownButtonFormField<int?>(
               key: ValueKey(_kind),
               initialValue: _parent,
