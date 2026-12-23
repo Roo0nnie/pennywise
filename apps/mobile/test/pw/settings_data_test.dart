@@ -258,14 +258,14 @@ void main() {
       await start(tester, bytes: 5 * 1024 * 1024);
       await tap(tester, find.text('Diagnostics'));
       expect(find.text('App version: $appVersion'), findsOneWidget);
-      expect(find.text('Schema version: 4'), findsOneWidget);
+      expect(find.text('Schema version: 5'), findsOneWidget);
       expect(find.text('Database size: 5.0 MB'), findsOneWidget);
       expect(find.textContaining('Alex'), findsNothing);
 
       await tap(tester, find.text('Copy diagnostics'));
       expect(
         copied,
-        'App version: $appVersion\nSchema version: 4\nDatabase size: 5.0 MB',
+        'App version: $appVersion\nSchema version: 5\nDatabase size: 5.0 MB',
       );
       await close(tester);
     });
