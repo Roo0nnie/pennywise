@@ -186,6 +186,34 @@ void main() {
     });
   }
 
+  testWidgets('the eye on Home hides every amount and is remembered', (
+    tester,
+  ) async {
+    final store = await _seeded(tester);
+    final app = _App(tester);
+    await app.start(store);
+    final amounts = find.textContaining(RegExp(r'₱\d'), findRichText: true);
+    expect(amounts, findsWidgets);
+
+    await app.tapOn(find.byTooltip('Hide amounts'));
+    expect(amounts, findsNothing);
+    expect(find.textContaining('₱••••••', findRichText: true), findsWidgets);
+
+    // Still hidden after the app is opened again.
+    await app.stop();
+    await app.start(store);
+    expect(amounts, findsNothing);
+
+    // Other screens are not masked.
+    await app.tapOn(find.byTooltip('Transactions'));
+    expect(amounts, findsWidgets);
+
+    await app.tapOn(find.byTooltip('Home'));
+    await app.tapOn(find.byTooltip('Show amounts'));
+    expect(amounts, findsWidgets);
+    await app.stop();
+  });
+
   testWidgets('theme choice applies at once', (tester) async {
     final app = _App(tester);
     await app.start(await _seeded(tester));

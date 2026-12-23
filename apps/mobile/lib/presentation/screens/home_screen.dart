@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/account_service.dart';
 import '../../application/providers.dart';
 import '../../application/transaction_service.dart';
+import '../../domain/formats.dart';
 import '../../l10n/l10n.dart';
 import '../formats_scope.dart';
 import '../insights/dashboard_cards.dart';
@@ -44,7 +45,10 @@ class HomeScreen extends ConsumerWidget {
         ref.watch(transactionsProvider((const TransactionQuery(), 5))).value ??
         const [];
     final total = totalBalance(wallets);
-    final formats = context.formats;
+    final hidden = ref.watch(
+      preferencesProvider.select((p) => p.value?.hideHomeAmounts ?? false),
+    );
+    final formats = hidden ? context.formats.hidingAmounts() : context.formats;
 
     Widget chip(String label, int value, IconData icon) => Expanded(
       child: MergeSemantics(
@@ -102,38 +106,66 @@ class HomeScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 16,
         children: [
-          Semantics(
-            label: '${l10n.pwTotalBalance} ${formats.money(total)}',
-            excludeSemantics: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.pwTotalBalance,
-                  style: const TextStyle(color: Colors.white70),
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text.rich(
-                    TextSpan(
-                      text: '${total < 0 ? '−' : ''}₱${formats.whole(total)}',
-                      children: [
-                        TextSpan(
-                          text: formats.fraction(total),
-                          style: const TextStyle(color: Color(0xFFB4B4BB)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Semantics(
+                  label:
+                      '${l10n.pwTotalBalance} '
+                      '${hidden ? l10n.pwAmountHidden : formats.money(total)}',
+                  excludeSemantics: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.pwTotalBalance,
+                        style: const TextStyle(color: Colors.white70),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text.rich(
+                          hidden
+                              ? const TextSpan(text: AppFormats.hiddenMoney)
+                              : TextSpan(
+                                  text:
+                                      '${total < 0 ? '−' : ''}'
+                                      '₱${formats.whole(total)}',
+                                  children: [
+                                    TextSpan(
+                                      text: formats.fraction(total),
+                                      style: const TextStyle(
+                                        color: Color(0xFFB4B4BB),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                          style: const TextStyle(
+                            fontSize: 40,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
                         ),
-                      ],
-                    ),
-                    style: const TextStyle(
-                      fontSize: 40,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+              IconButton(
+                tooltip: hidden ? l10n.pwAmountsShow : l10n.pwAmountsHide,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                color: Colors.white70,
+                onPressed: () => ref
+                    .read(settingsServiceProvider)
+                    .setHideHomeAmounts(!hidden),
+                icon: Icon(
+                  hidden
+                      ? Icons.visibility_off_rounded
+                      : Icons.visibility_rounded,
+                ),
+              ),
+            ],
           ),
           Row(
             spacing: 8,
@@ -188,7 +220,9 @@ class HomeScreen extends ConsumerWidget {
       ],
     );
 
-    return PwList(
+    // Every amount on Home is written through this scope. Screens opened from
+    // here sit above it, so they show amounts as usual.
+    final list = PwList(
       children: [
         Row(
           children: [
@@ -267,5 +301,6 @@ class HomeScreen extends ConsumerWidget {
         ),
       ],
     );
+    return FormatsScope(formats: formats, child: list);
   }
 }

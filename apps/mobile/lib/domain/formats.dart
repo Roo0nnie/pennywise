@@ -23,6 +23,7 @@ class AppFormats {
     this.dateStyle = DateStyle.medium,
     this.numberStyle = NumberStyle.commaDot,
     this.firstDayOfWeek = DateTime.monday,
+    this.hideAmounts = false,
   });
 
   final DateStyle dateStyle;
@@ -30,6 +31,20 @@ class AppFormats {
 
   /// `DateTime.monday` to `DateTime.sunday`.
   final int firstDayOfWeek;
+
+  /// Makes [money] write [hiddenMoney], so amounts cannot be read over the
+  /// user's shoulder. Exports use [number], which this does not change.
+  final bool hideAmounts;
+
+  /// A fixed length, so it does not give away how large the amount is.
+  static const hiddenMoney = '₱••••••';
+
+  AppFormats hidingAmounts() => AppFormats(
+    dateStyle: dateStyle,
+    numberStyle: numberStyle,
+    firstDayOfWeek: firstDayOfWeek,
+    hideAmounts: true,
+  );
 
   static const _months = [
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
@@ -46,8 +61,9 @@ class AppFormats {
   String number(int centavos) =>
       '${centavos < 0 ? '-' : ''}${whole(centavos)}${fraction(centavos)}';
 
-  String money(int centavos) =>
-      '${centavos < 0 ? '−' : ''}₱${whole(centavos)}${fraction(centavos)}';
+  String money(int centavos) => hideAmounts
+      ? hiddenMoney
+      : '${centavos < 0 ? '−' : ''}₱${whole(centavos)}${fraction(centavos)}';
 
   /// Centavos for typed input in this style, or null when it is not valid.
   int? parse(String input) {

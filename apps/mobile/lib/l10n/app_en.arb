@@ -1400,5 +1400,11 @@
   "pwCardFront": "{name} card ending {last4}, balance {balance}. Double tap to see the back.",
   "@pwCardFront": {"description": "Screen reader label of the front of a wallet card.", "placeholders": {"name": {"type": "String", "example": "Maya"}, "last4": {"type": "String", "example": "3098"}, "balance": {"type": "String", "example": "₱1,200.00"}}},
   "pwCardBack": "Back of {name} card. Number {number}, expires {expiry}, security code {cvv}. Double tap to see the front.",
-  "@pwCardBack": {"description": "Screen reader label of the back of a wallet card.", "placeholders": {"name": {"type": "String", "example": "Maya"}, "number": {"type": "String", "example": "4111 1111 1111 1111"}, "expiry": {"type": "String", "example": "08/29"}, "cvv": {"type": "String", "example": "123"}}}
+  "@pwCardBack": {"description": "Screen reader label of the back of a wallet card.", "placeholders": {"name": {"type": "String", "example": "Maya"}, "number": {"type": "String", "example": "4111 1111 1111 1111"}, "expiry": {"type": "String", "example": "08/29"}, "cvv": {"type": "String", "example": "123"}}},
+  "pwAmountsHide": "Hide amounts",
+  "@pwAmountsHide": {"description": "Button on Home that masks every peso amount."},
+  "pwAmountsShow": "Show amounts",
+  "@pwAmountsShow": {"description": "Button on Home that shows the masked peso amounts again."},
+  "pwAmountHidden": "hidden",
+  "@pwAmountHidden": {"description": "Read by a screen reader in place of a masked amount."}
 }
