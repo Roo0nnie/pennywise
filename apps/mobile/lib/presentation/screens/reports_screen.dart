@@ -15,6 +15,7 @@ import '../formats_scope.dart';
 import '../report_fonts.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../toast.dart';
 
 enum _Format { csv, json, excel, pdf }
 
@@ -104,10 +105,10 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
       if (share) {
         await files.share(name, bytes, exporter.mimeType);
       } else if (await files.save(name, bytes, exporter.mimeType)) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.pwExported)));
+        messenger.showSnackBar(pwToast(l10n.pwExported, tone: PwTone.success));
       }
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.pwExportFailed)));
+      messenger.showSnackBar(pwToast(l10n.pwExportFailed, tone: PwTone.error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -12,6 +12,7 @@ import '../formats_scope.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import '../amount_input.dart';
+import '../toast.dart';
 
 /// False only when the OS blocks notifications.
 final notificationsEnabledProvider = FutureProvider.autoDispose((ref) async {
@@ -37,6 +38,7 @@ class BudgetsScreen extends ConsumerWidget {
           : result.found > 0
           ? l10n.pwBgtAlreadyCopied
           : l10n.pwBgtNothingToCopy,
+      tone: result.created > 0 ? PwTone.success : PwTone.info,
     );
   }
 

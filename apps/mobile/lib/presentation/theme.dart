@@ -120,15 +120,16 @@ ThemeData pwTheme(Brightness brightness) {
       : PwPalette.light;
   final dark = brightness == Brightness.dark;
   // Monochrome keeps every Material surface grey; only the accent has colour.
-  final scheme = ColorScheme.fromSeed(
-    seedColor: palette.accentFill,
-    brightness: brightness,
-    dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
-  ).copyWith(
-    primary: palette.accent,
-    onPrimary: dark ? palette.onAccent : Colors.white,
-    surface: palette.background[3],
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: palette.accentFill,
+        brightness: brightness,
+        dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
+      ).copyWith(
+        primary: palette.accent,
+        onPrimary: dark ? palette.onAccent : Colors.white,
+        surface: palette.background[3],
+      );
   OutlineInputBorder border(Color color) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(18),
     borderSide: BorderSide(color: color),
@@ -136,6 +137,16 @@ ThemeData pwTheme(Brightness brightness) {
   return ThemeData(
     colorScheme: scheme,
     extensions: [palette],
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: const Color(0xF21C1C20),
+      elevation: 8,
+      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: PwPalette.dark.glassLine),
+      ),
+    ),
     scaffoldBackgroundColor: Colors.transparent,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

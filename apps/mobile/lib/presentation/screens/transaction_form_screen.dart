@@ -13,6 +13,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'categories_screens.dart';
 import 'split_and_tags.dart';
+import '../toast.dart';
 
 const _keys = [
   '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del', //
@@ -172,7 +173,7 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
               : null)
         : (category == null ? l10n.pwAccountCategoryRequired : null);
     if (error != null) {
-      pwMessage(context, error);
+      pwMessage(context, error, tone: PwTone.error);
       return;
     }
 
@@ -231,19 +232,17 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
     } on GoalTransferLocked {
       if (!mounted) return;
       setState(() => _busy = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.pwGoalTransferLocked)),
-      );
+      messenger.showSnackBar(pwToast(l10n.pwGoalTransferLocked));
       return;
     } catch (_) {
       // Nothing was saved; the details stay out of the logs.
       if (!mounted) return;
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.pwSaveFailed)));
+      messenger.showSnackBar(pwToast(l10n.pwSaveFailed, tone: PwTone.error));
       return;
     }
     if (!mounted) return;
-    messenger.showSnackBar(SnackBar(content: Text(l10n.pwSaved)));
+    messenger.showSnackBar(pwToast(l10n.pwSaved, tone: PwTone.success));
     Navigator.of(context).pop();
   }
 
@@ -262,9 +261,7 @@ class _FormState extends ConsumerState<TransactionFormScreen> {
     try {
       await ref.read(transactionServiceProvider).delete(widget.editId!);
     } on GoalTransferLocked {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.pwGoalTransferLocked)),
-      );
+      messenger.showSnackBar(pwToast(l10n.pwGoalTransferLocked));
       return;
     }
     if (mounted) Navigator.of(context).pop();

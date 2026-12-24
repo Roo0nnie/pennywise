@@ -10,6 +10,7 @@ import '../formats_scope.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import '../amount_input.dart';
+import '../toast.dart';
 
 /// The Goals tab: every goal with its progress.
 class GoalsScreen extends ConsumerWidget {
@@ -456,7 +457,7 @@ class _MovementState extends ConsumerState<GoalMovementScreen> {
     } on GoalAccountArchived {
       if (mounted) {
         setState(() => _busy = false);
-        pwMessage(context, l10n.pwGoalAccountArchived);
+        pwMessage(context, l10n.pwGoalAccountArchived, tone: PwTone.error);
       }
       return;
     }
