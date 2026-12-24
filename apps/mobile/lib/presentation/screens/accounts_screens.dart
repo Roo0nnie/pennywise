@@ -13,6 +13,7 @@ import '../wallet_style.dart';
 import '../widgets.dart';
 import 'transactions_screen.dart';
 import '../amount_input.dart';
+import '../toast.dart';
 
 /// Active accounts with their balances, and archived ones below.
 class AccountsScreen extends ConsumerWidget {
@@ -132,7 +133,9 @@ class AccountScreen extends ConsumerWidget {
     try {
       await service.delete(id, reassignTo: target);
     } on TransferConflict {
-      if (context.mounted) pwMessage(context, l10n.pwTransferConflict);
+      if (context.mounted) {
+        pwMessage(context, l10n.pwTransferConflict, tone: PwTone.error);
+      }
       return;
     }
     if (context.mounted) Navigator.of(context).pop();

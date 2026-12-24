@@ -9,6 +9,7 @@ import 'audit/audit_screens.dart';
 import 'screens/reports_screen.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'toast.dart';
 
 /// ST-8: always shown in Settings, and it cannot be dismissed. The text is
 /// the same resource as the onboarding notice.
@@ -104,7 +105,9 @@ class DiagnosticsScreen extends ConsumerWidget {
             icon: Icons.copy_rounded,
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: lines.join('\n')));
-              if (context.mounted) pwMessage(context, l10n.pwInsCopied);
+              if (context.mounted) {
+                pwMessage(context, l10n.pwInsCopied, tone: PwTone.success);
+              }
             },
           ),
         ],
@@ -180,7 +183,7 @@ class _EraseState extends ConsumerState<EraseScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _busy = false);
-      pwMessage(context, l10n.pwInsEraseFailed);
+      pwMessage(context, l10n.pwInsEraseFailed, tone: PwTone.error);
     }
   }
 

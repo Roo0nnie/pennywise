@@ -1406,5 +1406,7 @@
   "pwAmountsShow": "Show amounts",
   "@pwAmountsShow": {"description": "Button on Home that shows the masked peso amounts again."},
   "pwAmountHidden": "hidden",
-  "@pwAmountHidden": {"description": "Read by a screen reader in place of a masked amount."}
+  "@pwAmountHidden": {"description": "Read by a screen reader in place of a masked amount."},
+  "pwInsViewTransactions": "View transactions",
+  "@pwInsViewTransactions": {"description": "Button under a highlighted spending category that opens its transactions."}
 }

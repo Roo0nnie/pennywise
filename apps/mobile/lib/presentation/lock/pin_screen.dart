@@ -5,6 +5,7 @@ import '../../application/lock/lock_providers.dart';
 import '../../l10n/l10n.dart';
 import '../widgets.dart';
 import 'pin_entry.dart';
+import '../toast.dart';
 
 enum PinTask { enable, change, disable }
 
@@ -57,7 +58,7 @@ class _PinScreenState extends ConsumerState<PinScreen> {
 
   void _close(String message) {
     if (!mounted) return;
-    pwMessage(context, message);
+    pwMessage(context, message, tone: PwTone.success);
     Navigator.of(context).pop();
   }
 

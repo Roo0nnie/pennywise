@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../formats_scope.dart';
 import '../recurring_startup.dart';
 import '../theme.dart';
+import '../toast.dart';
 import '../widgets.dart';
 import '../amount_input.dart';
 
@@ -119,7 +120,7 @@ class ScheduleScreen extends ConsumerWidget {
     try {
       await action();
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      messenger.showSnackBar(pwToast(failed, tone: PwTone.error));
       return;
     }
     if (context.mounted) await refreshRecurring(ref);
@@ -313,11 +314,11 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
     });
     if (_amountError != null || badInterval) return;
     if (account == null || category == null) {
-      pwMessage(context, l10n.pwAccountCategoryRequired);
+      pwMessage(context, l10n.pwAccountCategoryRequired, tone: PwTone.error);
       return;
     }
     if (_end != null && _end!.isBefore(_start)) {
-      pwMessage(context, l10n.pwRecEndBeforeStart);
+      pwMessage(context, l10n.pwRecEndBeforeStart, tone: PwTone.error);
       return;
     }
     setState(() => _busy = true);
@@ -342,7 +343,7 @@ class _ScheduleFormState extends ConsumerState<ScheduleFormScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _busy = false);
-      pwMessage(context, l10n.pwSaveFailed);
+      pwMessage(context, l10n.pwSaveFailed, tone: PwTone.error);
       return;
     }
     if (!mounted) return;
@@ -582,7 +583,7 @@ class _OccurrenceState extends ConsumerState<OccurrenceScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _busy = false);
-      pwMessage(context, l10n.pwSaveFailed);
+      pwMessage(context, l10n.pwSaveFailed, tone: PwTone.error);
       return;
     }
     if (!mounted) return;

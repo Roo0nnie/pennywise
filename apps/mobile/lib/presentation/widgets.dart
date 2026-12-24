@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import 'formats_scope.dart';
 import 'theme.dart';
+import 'toast.dart';
 
 const categoryIcons = <String, IconData>{
   'food': Icons.restaurant_rounded,
@@ -421,5 +422,8 @@ Future<bool> pwConfirm(
     ) ??
     false;
 
-void pwMessage(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+void pwMessage(
+  BuildContext context,
+  String text, {
+  PwTone tone = PwTone.info,
+}) => ScaffoldMessenger.of(context).showSnackBar(pwToast(text, tone: tone));

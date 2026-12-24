@@ -11,11 +11,13 @@ import '../formats_scope.dart';
 import '../screens/transactions_screen.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'donut.dart';
 
 enum SpendingPeriod { thisMonth, lastMonth, thisWeek, lastWeek, custom }
 
 /// IN-3: where the money went in a chosen period, as a donut and a ranked
-/// list. A tap on a category opens its transactions for the same period.
+/// list. A tap on a slice or a row highlights that category, which then offers
+/// its transactions for the same period.
 class SpendingScreen extends ConsumerStatefulWidget {
   const SpendingScreen({super.key});
 
@@ -26,6 +28,13 @@ class SpendingScreen extends ConsumerStatefulWidget {
 class _SpendingState extends ConsumerState<SpendingScreen> {
   var _choice = SpendingPeriod.thisMonth;
   Period? _custom;
+
+  /// The category picked on the chart or in the list.
+  int? _selected;
+
+  /// Picks a category; a second tap on it, or a tap beside the slices, clears.
+  void _select(int? categoryId) =>
+      setState(() => _selected = categoryId == _selected ? null : categoryId);
 
   Period _period(DateTime today) {
     final resolver = ref.watch(periodResolverProvider);
@@ -66,6 +75,8 @@ class _SpendingState extends ConsumerState<SpendingScreen> {
     final period = _period(today);
     final spend = ref.watch(categorySpendProvider(period)).value;
     final total = spend?.fold(0, (sum, c) => sum + c.centavos) ?? 0;
+    // Null when the picked category spent nothing in the period now shown.
+    final selected = spend?.where((c) => c.categoryId == _selected).firstOrNull;
 
     String percent(int centavos) => '${(centavos * 100 / total).round()}';
     final summary = spend == null
@@ -125,40 +136,57 @@ class _SpendingState extends ConsumerState<SpendingScreen> {
                 label: summary,
                 child: ExcludeSemantics(
                   child: SizedBox(
-                    height: 220,
+                    height: 230,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
                         PieChart(
-                          duration: Duration.zero,
+                          duration: donutDuration(context),
                           PieChartData(
                             sectionsSpace: 2,
                             centerSpaceRadius: 70,
-                            sections: [
-                              for (final c in spend)
-                                PieChartSectionData(
-                                  value: c.centavos.toDouble(),
-                                  color: Color(c.color),
-                                  radius: 34,
-                                  showTitle: false,
-                                ),
-                            ],
+                            pieTouchData: donutTouch(spend, _select),
+                            sections: donutSections(
+                              spend,
+                              selected: selected,
+                              radius: 34,
+                            ),
                           ),
                         ),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              l10n.pwInsSpent,
-                              style: TextStyle(fontSize: 12, color: pw.dim),
-                            ),
-                            Text(
-                              formats.money(total),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                        // Sized to the hole, and no bar to taps on it.
+                        IgnorePointer(
+                          child: SizedBox(
+                            width: 120,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    selected?.name ?? l10n.pwInsSpent,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: pw.dim,
+                                    ),
+                                  ),
+                                  Text(
+                                    formats.money(selected?.centavos ?? total),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  if (selected != null)
+                                    Text(
+                                      '${percent(selected.centavos)}%',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: pw.muted,
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ],
                     ),
@@ -172,59 +200,81 @@ class _SpendingState extends ConsumerState<SpendingScreen> {
                 spacing: 10,
                 children: [
                   for (final c in spend)
-                    PwSurface(
-                      key: ValueKey(('category', c.categoryId)),
-                      onTap: () => pwPush(
-                        context,
-                        TransactionsScreen(
-                          initial: TransactionQuery(
-                            from: period.start,
-                            to: period.end,
-                            categoryId: c.categoryId,
-                            types: const {TxnType.expense},
-                          ),
+                    Semantics(
+                      selected: c.categoryId == selected?.categoryId,
+                      child: DecoratedBox(
+                        position: DecorationPosition.foreground,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(22),
+                          border: c.categoryId == selected?.categoryId
+                              ? Border.all(color: Color(c.color), width: 2)
+                              : null,
                         ),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        spacing: 12,
-                        children: [
-                          ExcludeSemantics(
-                            child: Container(
-                              width: 14,
-                              height: 14,
-                              decoration: BoxDecoration(
-                                color: Color(c.color),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
+                        child: PwSurface(
+                          key: ValueKey(('category', c.categoryId)),
+                          onTap: () => _select(c.categoryId),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 10,
                           ),
-                          Expanded(
-                            child: Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 12,
-                              children: [
-                                Text(c.name),
-                                Wrap(
-                                  spacing: 12,
-                                  children: [
-                                    Text('${percent(c.centavos)}%'),
-                                    Text(
-                                      formats.money(c.centavos),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
+                          child: Column(
+                            children: [
+                              Row(
+                                spacing: 12,
+                                children: [
+                                  ExcludeSemantics(
+                                    child: Container(
+                                      width: 14,
+                                      height: 14,
+                                      decoration: BoxDecoration(
+                                        color: Color(c.color),
+                                        shape: BoxShape.circle,
                                       ),
                                     ),
-                                  ],
+                                  ),
+                                  Expanded(
+                                    child: Wrap(
+                                      alignment: WrapAlignment.spaceBetween,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      spacing: 12,
+                                      children: [
+                                        Text(c.name),
+                                        Wrap(
+                                          spacing: 12,
+                                          children: [
+                                            Text('${percent(c.centavos)}%'),
+                                            Text(
+                                              formats.money(c.centavos),
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (c.categoryId == selected?.categoryId)
+                                TextButton(
+                                  onPressed: () => pwPush(
+                                    context,
+                                    TransactionsScreen(
+                                      initial: TransactionQuery(
+                                        from: period.start,
+                                        to: period.end,
+                                        categoryId: c.categoryId,
+                                        types: const {TxnType.expense},
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(l10n.pwInsViewTransactions),
                                 ),
-                              ],
-                            ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                 ],

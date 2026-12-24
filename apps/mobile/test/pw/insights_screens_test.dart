@@ -7,6 +7,8 @@ import 'package:mobile/application/budget_service.dart';
 import 'package:mobile/application/category_service.dart';
 import 'package:mobile/application/providers.dart';
 import 'package:mobile/application/transaction_service.dart';
+import 'package:mobile/presentation/insights/spending_donut_card.dart';
+import 'package:mobile/presentation/insights/spending_screen.dart';
 import 'package:mobile/presentation/shell.dart';
 
 import 'support.dart';
@@ -160,11 +162,42 @@ void main() {
     final transport = tester.getTopLeft(find.text('Transport'));
     expect(food.dy, lessThan(transport.dy));
 
+    // A tap on a row highlights it and names it in the chart.
+    expect(find.text('View transactions'), findsNothing);
+    await tap(tester, find.text('Food').last);
+    expect(find.text('Food'), findsNWidgets(2));
+    await tap(tester, find.text('Food').last);
+    expect(find.text('Food'), findsOneWidget);
+
     await tap(tester, find.text('Food'));
+    await tap(tester, find.text('View transactions'));
     // The transaction list, filtered to Food: the Market expense only.
     expect(find.text('Market'), findsWidgets);
     expect(find.text('Transport'), findsNothing);
     semantics.dispose();
+    await close(tester);
+  });
+
+  testWidgets('a tap on a category name on Home highlights it', (tester) async {
+    final (fx, txns) = await start(tester);
+    await doing(tester, () => txns.create(fx.expense(amount: 30000)));
+    await doing(
+      tester,
+      () => txns.create(fx.expense(amount: 10000, slug: 'transport')),
+    );
+    final card = find.byType(SpendingDonutCard);
+    Finder inCard(String text) =>
+        find.descendant(of: card, matching: find.text(text));
+    expect(inCard('₱400.00'), findsOneWidget);
+
+    await tap(tester, inCard('Transport'));
+    expect(inCard('₱100.00'), findsOneWidget);
+    expect(inCard('₱400.00'), findsNothing);
+    // It stays on Home.
+    expect(find.byType(SpendingScreen), findsNothing);
+
+    await tap(tester, inCard('Transport'));
+    expect(inCard('₱400.00'), findsOneWidget);
     await close(tester);
   });
 
