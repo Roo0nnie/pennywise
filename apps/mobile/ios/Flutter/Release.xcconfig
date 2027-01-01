@@ -4,7 +4,7 @@
 // App identity per environment. Defaults first; DartDefines.xcconfig, written
 // from --dart-define-from-file by the Runner scheme's pre-action, overrides
 // them. See config/README.md. `scripts/rename.mjs` rewrites APP_NAME.
-APP_NAME=Turbo Template
+APP_NAME=Tipidly
 APP_ID_SUFFIX=
 // Set by DartDefines.xcconfig only when DEEP_LINK_HOST is configured, so a
 // build without app links needs no Associated Domains capability (which free

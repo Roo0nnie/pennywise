@@ -1,6 +1,6 @@
-# Penny Wise user guide
+# Tipidly user guide
 
-Penny Wise keeps track of your money on your phone. It works without internet and needs no account.
+Tipidly keeps track of your money on your phone. It works without internet and needs no account.
 
 ## Read this first: your data stays on your phone
 
@@ -30,7 +30,7 @@ The **Transactions** tab lists everything, newest first. Use the filters to sear
 
 Each place your money sits is a **wallet**: Cash, a bank, Maya, GCash, a credit card. Home shows them as a row of colored cards under your balance. Tap **Add wallet** at the end of the row to create one.
 
-- Pick a quick start such as Maya or BPI to fill in the name, color and icon, or type your own. Nothing is connected to any bank or service. Penny Wise never asks for a card number.
+- Pick a quick start such as Maya or BPI to fill in the name, color and icon, or type your own. Nothing is connected to any bank or service. Tipidly never asks for a card number.
 - Choose a color and an icon so you can tell wallets apart at a glance.
 - Money you add to a wallet, and money you spend from it, changes your total balance.
 - Switch on **Leave out of total balance** for a wallet such as savings that you do not want counted as spendable money. It still shows its own balance, tagged "Not in total".

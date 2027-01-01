@@ -1,4 +1,4 @@
-name: Penny Wise Android release
+name: Tipidly Android release
 
 # Builds the signed App Bundle for Google Play and a signed APK for testing.
 # Push a tag such as `pw-v1.0.0` on the commit to release. Nothing is

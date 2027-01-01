@@ -208,7 +208,7 @@ void main() {
       tester,
     ) async {
       await start(tester, allowed: false);
-      expect(find.textContaining('blocked for Penny Wise'), findsOneWidget);
+      expect(find.textContaining('blocked for Tipidly'), findsOneWidget);
       await tap(tester, find.text('Open system settings'));
       expect(system.opened, 1);
       await close(tester);
@@ -218,7 +218,7 @@ void main() {
       tester,
     ) async {
       await start(tester);
-      expect(find.textContaining('blocked for Penny Wise'), findsNothing);
+      expect(find.textContaining('blocked for Tipidly'), findsNothing);
       await close(tester);
     });
 

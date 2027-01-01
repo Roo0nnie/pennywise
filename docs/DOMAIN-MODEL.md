@@ -1,4 +1,4 @@
-# Penny Wise — Domain / Data Model
+# Tipidly — Domain / Data Model
 
 ## Glossary (ubiquitous language — use these names in code and tickets)
 - **Profile** — the one local username record (display only, not an identity).

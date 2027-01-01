@@ -17,7 +17,7 @@ The terms of reference listed assumed values in Annex A. For each one, this show
 | 11 | No INTERNET permission | Yes in the release build (checked by a test). Debug builds add it only for development | |
 | 12 | No ads, analytics or third-party data SDKs | Yes. A test fails if such a package is added | |
 | 13 | No CSV import | Yes | |
-| 14 | Package name `com.ronnie.pennywise` | Yes. Cannot change after publishing | **Confirm before first upload** |
+| 14 | Package name `com.ronnie.tipidly` | Yes. Cannot change after publishing | **Confirm before first upload** |
 | 15 | 50,000 transactions, 3 s start, 2 s dashboard | Benchmarked on a PC; needs a phone check (see test plan H3, H4) | |
 | 16 | Insights are rule-based, not AI | Yes: two rules, top 3 shown | |
 | 17 | Budget alerts at 80% and 100% | Yes. The 80% is editable per budget | |

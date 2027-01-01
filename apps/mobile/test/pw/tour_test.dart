@@ -84,7 +84,7 @@ void main() {
     await t.start(store);
 
     expect(find.text('Step 1 of 7'), findsOneWidget);
-    expect(find.text('Welcome to Penny Wise'), findsOneWidget);
+    expect(find.text('Welcome to Tipidly'), findsOneWidget);
 
     const titles = [
       'Your money at a glance',
@@ -199,7 +199,7 @@ void main() {
 
     // Back on Home, with the tour from its first step.
     expect(find.text('Step 1 of 7'), findsOneWidget);
-    expect(find.text('Welcome to Penny Wise'), findsOneWidget);
+    expect(find.text('Welcome to Tipidly'), findsOneWidget);
     await t.stop();
   });
 
@@ -213,7 +213,7 @@ void main() {
     await tester.tap(find.byTooltip('Guided tour'));
     await t.settle();
     expect(find.text('Step 1 of 7'), findsOneWidget);
-    expect(find.text('Welcome to Penny Wise'), findsOneWidget);
+    expect(find.text('Welcome to Tipidly'), findsOneWidget);
     await t.stop();
   });
 }

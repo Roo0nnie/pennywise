@@ -8,7 +8,7 @@
 | Is all of the user data collected by your app encrypted in transit? | Not applicable: no data is collected and the app has no network access |
 | Do you provide a way for users to request that their data is deleted? | Not applicable: no data is collected. Users can erase everything in Settings or by uninstalling |
 
-Declare no data types. Penny Wise contains no third-party software that collects data.
+Declare no data types. Tipidly contains no third-party software that collects data.
 
 ## App content
 
@@ -28,6 +28,6 @@ Answer **No** to violence, sexual content, language, controlled substances, gamb
 
 ## Before you submit
 
-- Package name `com.ronnie.pennywise` cannot be changed after publishing.
+- Package name `com.ronnie.tipidly` cannot be changed after publishing.
 - The listing and the privacy policy both say that data cannot be recovered after uninstall, data clearing or device loss. Keep that wording in step with the in-app notice.
 - Upload a privacy policy at a public URL and enter it in Play Console.

@@ -50,7 +50,7 @@ void main() {
               )
               as Map<String, Object?>;
       final meta = json['meta'] as Map<String, Object?>;
-      expect(meta['app'], 'Penny Wise');
+      expect(meta['app'], 'Tipidly');
       expect(meta['report'], 'Sample');
       expect(meta['username'], 'Alex');
       expect(meta['generated_at'], '2026-02-03T04:00:00.000Z');

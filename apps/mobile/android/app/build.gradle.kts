@@ -9,8 +9,8 @@ plugins {
 }
 
 // The app's base identity. `scripts/rename.mjs` rewrites these two values.
-val baseApplicationId = "com.ronnie.pennywise"
-val baseAppName = "Penny Wise"
+val baseApplicationId = "com.ronnie.tipidly"
+val baseAppName = "Tipidly"
 
 // Values from `--dart-define-from-file=config/<env>.json`. The Flutter tool
 // passes defines to Gradle only as `-Pdart-defines`, a comma-separated list

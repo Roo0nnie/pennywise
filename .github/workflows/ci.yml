@@ -433,7 +433,7 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
-      # Scoped to the Penny Wise code. The leftover template folders under
+      # Scoped to the Tipidly code. The leftover template folders under
       # lib/ and test/ use packages the app no longer has.
       - name: Generated database code is up to date
         run: |

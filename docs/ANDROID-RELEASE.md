@@ -1,6 +1,6 @@
-# Releasing Penny Wise for Android
+# Releasing Tipidly for Android
 
-Package name: `com.ronnie.pennywise`. This is permanent once the app is on Google Play.
+Package name: `com.ronnie.tipidly`. This is permanent once the app is on Google Play.
 
 ## Build a release
 
