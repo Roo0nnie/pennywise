@@ -24,7 +24,7 @@ On **Home**, tap **Add transaction**, type the amount and tap **Save**. The wall
 - If you enter the same amount, wallet and category within 5 minutes, the app asks if you mean to save it twice.
 - Tap any transaction to change or delete it. Totals and budgets update straight away.
 
-The **Transactions** tab lists everything, newest first. Use the filters to search by date, type, category, wallet, amount, tag or payee.
+Tap the history icon at the top of Home, or **See all** under Recent, to list every transaction, newest first. Use the filters to search by date, type, category, wallet, amount, tag or payee.
 
 ## Wallets
 

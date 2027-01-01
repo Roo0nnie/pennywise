@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../core/theme/app_styles.dart';
 import '../l10n/l10n.dart';
 import 'formats_scope.dart';
 import 'theme.dart';
@@ -390,6 +391,122 @@ class PwHeader extends StatelessWidget {
       ),
       action ?? const SizedBox(width: 48),
     ],
+  );
+}
+
+/// Title of a tab with its main action beside it. The action drops below the
+/// title when large text leaves no room.
+class PwTitleBar extends StatelessWidget {
+  const PwTitleBar({
+    super.key,
+    required this.title,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.inline,
+      runSpacing: AppSpacing.item,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+        ),
+        PwSurface(
+          onTap: onAction,
+          selected: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.s4,
+            children: [
+              const Icon(Icons.add_rounded, size: 20),
+              Flexible(
+                child: Text(
+                  actionLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Filters a list as you type. The owner keeps the [controller], so the text
+/// survives the field scrolling out of a lazy list.
+class PwSearchField extends StatelessWidget {
+  const PwSearchField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    onChanged: onChanged,
+    onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+    textInputAction: TextInputAction.search,
+    decoration: InputDecoration(
+      hintText: hint,
+      prefixIcon: const Icon(Icons.search_rounded),
+      suffixIcon: controller.text.isEmpty
+          ? null
+          : IconButton(
+              tooltip: context.l10n.pwSearchClear,
+              icon: const Icon(Icons.close_rounded),
+              onPressed: () {
+                controller.clear();
+                onChanged('');
+              },
+            ),
+    ),
+  );
+}
+
+/// Short status label tinted with [color].
+class PwPill extends StatelessWidget {
+  const PwPill(this.label, {super.key, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: color.withAlpha(31),
+      borderRadius: AppRadii.pillRadius,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s12,
+        vertical: AppSpacing.s4,
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+    ),
   );
 }
 

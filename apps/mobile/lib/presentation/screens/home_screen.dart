@@ -19,14 +19,7 @@ import '../tour/guided_tour.dart';
 import 'transactions_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({
-    super.key,
-    required this.onSeeAll,
-    this.onTour,
-    this.tourKeys,
-  });
-
-  final VoidCallback onSeeAll;
+  const HomeScreen({super.key, this.onTour, this.tourKeys});
 
   /// Shows the guided tour again. Null hides the help button.
   final VoidCallback? onTour;
@@ -238,6 +231,12 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            IconButton(
+              tooltip: l10n.pwTransactions,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: () => pwPush(context, const TransactionsScreen()),
+              icon: const Icon(Icons.history_rounded),
+            ),
             if (onTour != null)
               IconButton(
                 tooltip: l10n.pwTourHelp,
@@ -261,7 +260,11 @@ class HomeScreen extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
-                  TextButton(onPressed: onSeeAll, child: Text(l10n.pwSeeAll)),
+                  TextButton(
+                    onPressed: () =>
+                        pwPush(context, const TransactionsScreen()),
+                    child: Text(l10n.pwSeeAll),
+                  ),
                 ],
               ),
               if (recent.isEmpty)

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens of the Penny Wise look: black and white glass with a single
+/// Design tokens of the Tipidly look: black and white glass with a single
 /// lime accent.
 @immutable
 class PwPalette extends ThemeExtension<PwPalette> {
@@ -15,6 +15,7 @@ class PwPalette extends ThemeExtension<PwPalette> {
     required this.hero,
     required this.up,
     required this.over,
+    required this.warn,
     required this.glass,
     required this.glassLine,
     required this.panel,
@@ -28,7 +29,7 @@ class PwPalette extends ThemeExtension<PwPalette> {
   /// black, a deep olive on white. [accentFill] is the lime itself, for fills,
   /// with [onAccent] on top of it.
   final Color ink, dim, muted, faded, accent, accentFill, onAccent, hero;
-  final Color up, over, glass, glassLine, panel, panelLine, navBar;
+  final Color up, over, warn, glass, glassLine, panel, panelLine, navBar;
   final List<Color> background;
 
   /// Soft glows behind the page; they give the glass something to blur.
@@ -45,6 +46,7 @@ class PwPalette extends ThemeExtension<PwPalette> {
     hero: Color(0xFFFFFFFF),
     up: Color(0xFF4FE0A0),
     over: Color(0xFFFF9C9C),
+    warn: Color(0xFFFFC46B),
     glass: Color(0x14FFFFFF),
     glassLine: Color(0x29FFFFFF),
     panel: Color(0x17FFFFFF),
@@ -71,6 +73,7 @@ class PwPalette extends ThemeExtension<PwPalette> {
     hero: Color(0xFF0B0B0D),
     up: Color(0xFF0B6B3F),
     over: Color(0xFFA3201A),
+    warn: Color(0xFF7A4B00),
     glass: Color(0x99FFFFFF),
     glassLine: Color(0x1F000000),
     panel: Color(0xA6FFFFFF),

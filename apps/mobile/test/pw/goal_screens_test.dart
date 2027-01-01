@@ -87,6 +87,13 @@ void main() {
         findsOneWidget,
       );
 
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await settle();
+      expect(find.text('Nothing matches “zzz”.'), findsOneWidget);
+      expect(find.text('0% saved'), findsNothing);
+      await tapOn(find.byTooltip('Clear search'));
+      expect(find.text('0% saved'), findsOneWidget);
+
       await tap('Trip');
       await tap('Contribute');
       await type('Amount', '20');

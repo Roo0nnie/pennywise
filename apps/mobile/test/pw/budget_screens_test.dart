@@ -103,6 +103,15 @@ void main() {
     expect(notifications.titles, ['Budget exceeded']);
     expect(notifications.shown.single.body, 'Food: ₱125.00 spent of ₱100.00.');
 
+    await tap(tester, find.text('Needs attention (1)'));
+    expect(find.text('Remaining −₱25.00'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await settle(tester);
+    expect(find.text('Nothing matches “zzz”.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'foo');
+    await settle(tester);
+    expect(find.text('Remaining −₱25.00'), findsOneWidget);
+
     await tap(tester, find.byTooltip('Home'));
     notifications.tapped.value = notifications.shown.single.payload;
     await settle(tester);
