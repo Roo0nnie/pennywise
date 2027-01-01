@@ -76,7 +76,7 @@ void main() {
 
   test('the build targets the published package and Android 8', () {
     final gradle = _read('android/app/build.gradle.kts');
-    expect(gradle, contains('val baseApplicationId = "com.ronnie.pennywise"'));
+    expect(gradle, contains('val baseApplicationId = "com.ronnie.tipidly"'));
     expect(gradle, contains('minSdk = 26'));
   });
 

@@ -223,6 +223,7 @@ void main() {
           p.accent,
           p.up,
           p.over,
+          p.warn,
         ]) {
           expect(ratio(c, bg), greaterThanOrEqualTo(4.5));
         }

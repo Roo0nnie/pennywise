@@ -142,6 +142,7 @@ void main() {
       await app.tap('Apply');
       await app.tap('Cafe');
       await app.back();
+      await app.tapOn(find.byType(BackButton));
 
       await nav('Budgets');
       await nav('Goals');
@@ -208,7 +209,7 @@ void main() {
     await app.tapOn(find.byTooltip('Transactions'));
     expect(amounts, findsWidgets);
 
-    await app.tapOn(find.byTooltip('Home'));
+    await app.tapOn(find.byType(BackButton));
     await app.tapOn(find.byTooltip('Show amounts'));
     expect(amounts, findsWidgets);
     await app.stop();

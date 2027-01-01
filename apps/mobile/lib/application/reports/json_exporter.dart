@@ -8,7 +8,7 @@ import 'report.dart';
 /// into the byte buffer, so a 50,000 row report never builds one big tree.
 /// Amounts are `{"centavos": 1250, "formatted": "₱12.50"}`.
 class JsonExporter implements Exporter {
-  const JsonExporter({this.app = 'Penny Wise'});
+  const JsonExporter({this.app = 'Tipidly'});
 
   final String app;
 

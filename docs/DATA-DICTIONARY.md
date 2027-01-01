@@ -1,4 +1,4 @@
-# Penny Wise data dictionary
+# Tipidly data dictionary
 
 Generated from `apps/mobile/drift_schemas` by `dart run tool/schema_doc.dart`. Do not edit by hand.
 
@@ -55,6 +55,11 @@ A place money is held. The balance is derived, never stored.
 | `color` | int | yes |  |
 | `icon` | string | yes |  |
 | `exclude_from_total` | bool | no | CHECK ("exclude_from_total" IN (0, 1)), default const CustomExpression('0') |
+| `card_number` | string | yes |  |
+| `card_expiry` | string | yes |  |
+| `card_cvv` | string | yes |  |
+| `card_holder` | string | yes |  |
+| `card_brand` | string | yes |  |
 
 ## `category`
 

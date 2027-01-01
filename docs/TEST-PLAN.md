@@ -1,4 +1,4 @@
-# Penny Wise phone test plan
+# Tipidly phone test plan
 
 Run this on a real Android phone. Everything here is something the automated tests cannot prove: the real Keystore, notifications, fingerprint, the file picker, background work and how it feels in the hand.
 
@@ -128,7 +128,7 @@ Record the phone, Android version and result for each test in the table at the e
 | G3 | Open Diagnostics. | Shows app version, database version and size. No username or amounts. Copy copies only those lines. |
 | G4 | Erase all data. Type a wrong name, then the right one, then confirm twice. | Wrong name is blocked. After the right name and confirmation, the app returns to the welcome screen with nothing left. |
 | G5 | Uninstall the app and install it again. | A fresh start. Nothing from before is restored. |
-| G6 | Back up the phone with Google backup or move to a new phone (if you can). | Penny Wise data is not included. |
+| G6 | Back up the phone with Google backup or move to a new phone (if you can). | Tipidly data is not included. |
 
 ## H. Accessibility and speed
 

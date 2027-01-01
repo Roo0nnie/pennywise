@@ -39,7 +39,7 @@ String _build(Map<String, Object?> dump) {
       if (e['type'] == 'table') e,
   ];
   final out = StringBuffer()
-    ..writeln('# Penny Wise data dictionary')
+    ..writeln('# Tipidly data dictionary')
     ..writeln()
     ..writeln(
       'Generated from `apps/mobile/drift_schemas` by '

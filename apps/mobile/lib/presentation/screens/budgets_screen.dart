@@ -5,6 +5,7 @@ import '../../application/budget_alerts.dart';
 import '../../application/budget_service.dart';
 import '../../application/category_service.dart';
 import '../../application/providers.dart';
+import '../../core/theme/app_styles.dart';
 import '../../data/database.dart';
 import '../../l10n/l10n.dart';
 import '../../platform/notifications.dart';
@@ -21,16 +22,35 @@ final notificationsEnabledProvider = FutureProvider.autoDispose((ref) async {
       await (service as NotificationStatus).isEnabled();
 });
 
-/// The budgets tab: progress of every budget, current periods first.
-class BudgetsScreen extends ConsumerWidget {
+/// Spending reached the budget's own warning level, or passed the limit.
+bool _needsAttention(BudgetProgress b) =>
+    b.isOver || b.percent >= b.row.warnPct;
+
+/// The budgets tab: progress of every budget, current periods first and the
+/// fullest at the top.
+class BudgetsScreen extends ConsumerStatefulWidget {
   const BudgetsScreen({super.key});
 
-  Future<void> _copy(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<BudgetsScreen> createState() => _BudgetsState();
+}
+
+class _BudgetsState extends ConsumerState<BudgetsScreen> {
+  final _search = TextEditingController();
+  bool _attentionOnly = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _copy() async {
     final l10n = context.l10n;
     await ref.read(notificationServiceProvider).requestPermission();
     ref.invalidate(notificationsEnabledProvider);
     final result = await ref.read(budgetServiceProvider).copyPrevious();
-    if (!context.mounted) return;
+    if (!mounted) return;
     pwMessage(
       context,
       result.created > 0
@@ -43,58 +63,87 @@ class BudgetsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final budgets = ref.watch(budgetsProvider).value;
     final enabled = ref.watch(notificationsEnabledProvider).value ?? true;
     final now = ref.read(databaseProvider).now();
     final all = budgets ?? const <BudgetProgress>[];
+    final attention = all
+        .where((b) => b.period.contains(now) && _needsAttention(b))
+        .length;
+    // The filter goes away with the last budget that needed it.
+    final attentionOnly = _attentionOnly && attention > 0;
+    final query = _search.text.trim().toLowerCase();
+    final shown = [
+      for (final b in all)
+        if ((b.categoryName ?? l10n.pwBgtOverall).toLowerCase().contains(
+              query,
+            ) &&
+            (!attentionOnly || (b.period.contains(now) && _needsAttention(b))))
+          b,
+    ]..sort((a, b) => b.percent.compareTo(a.percent));
     final groups = [
-      (l10n.pwBgtCurrent, all.where((b) => b.period.contains(now)).toList()),
+      (l10n.pwBgtCurrent, shown.where((b) => b.period.contains(now)).toList()),
       (
         l10n.pwBgtUpcoming,
-        all.where((b) => b.period.start.isAfter(now)).toList(),
+        shown.where((b) => b.period.start.isAfter(now)).toList(),
       ),
       (
         l10n.pwBgtPast,
-        all.where((b) => !b.period.endExclusive.isAfter(now)).toList(),
+        shown.where((b) => !b.period.endExclusive.isAfter(now)).toList(),
       ),
     ];
     return PwList(
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.pwBudgets,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
+        PwTitleBar(
+          title: l10n.pwBudgets,
+          actionLabel: l10n.pwBgtNew,
+          onAction: () => pwPush(context, const BudgetFormScreen()),
         ),
         if (!enabled && all.isNotEmpty)
           PwPanel(
             child: Row(
-              spacing: 12,
+              spacing: AppSpacing.inline,
               children: [
                 Icon(Icons.notifications_off_rounded, color: context.pw.over),
                 Expanded(child: Text(l10n.pwBgtDenied)),
               ],
             ),
           ),
-        PwButton(
-          label: l10n.pwBgtNew,
-          icon: Icons.add_rounded,
-          onPressed: () => pwPush(context, const BudgetFormScreen()),
-        ),
-        PwSurface(
-          onTap: () => _copy(context, ref),
-          child: Text(l10n.pwBgtCopy),
-        ),
+        if (all.isNotEmpty)
+          PwSearchField(
+            controller: _search,
+            hint: l10n.pwBgtSearch,
+            onChanged: (_) => setState(() {}),
+          ),
+        if (attention > 0)
+          Wrap(
+            spacing: AppSpacing.item,
+            runSpacing: AppSpacing.item,
+            children: [
+              PwSurface(
+                selected: !attentionOnly,
+                onTap: () => setState(() => _attentionOnly = false),
+                child: Text(l10n.pwBgtFilterAll),
+              ),
+              PwSurface(
+                selected: attentionOnly,
+                onTap: () => setState(() => _attentionOnly = true),
+                child: Text(l10n.pwBgtAttention(attention)),
+              ),
+            ],
+          ),
         if (budgets != null && budgets.isEmpty)
-          PwPanel(child: Text(l10n.pwBgtEmpty)),
+          PwPanel(child: Text(l10n.pwBgtEmpty))
+        else if (budgets != null && shown.isEmpty)
+          PwPanel(child: Text(l10n.pwSearchEmpty(_search.text.trim()))),
         for (final (title, list) in groups)
           if (list.isNotEmpty) ...[
             Text(title, style: TextStyle(color: context.pw.muted)),
             for (final budget in list) BudgetCard(budget),
           ],
+        PwSurface(onTap: _copy, child: Text(l10n.pwBgtCopy)),
       ],
     );
   }
@@ -110,29 +159,74 @@ class BudgetCard extends StatelessWidget {
     final l10n = context.l10n;
     final pw = context.pw;
     final formats = context.formats;
-    final color = budget.isOver ? pw.over : pw.accent;
+    final near = !budget.isOver && _needsAttention(budget);
+    final color = budget.isOver
+        ? pw.over
+        : near
+        ? pw.warn
+        : pw.accent;
     final muted = TextStyle(fontSize: 12, color: pw.muted);
     return PwSurface(
       onTap: () => pwPush(context, BudgetFormScreen(budget: budget)),
-      padding: const EdgeInsets.all(16),
+      padding: AppInsets.card,
       child: SizedBox(
         width: double.infinity,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 6,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.item,
           children: [
-            Row(
-              spacing: 8,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.item,
+              runSpacing: AppSpacing.item,
               children: [
-                Expanded(
-                  child: Text(
-                    budget.categoryName ?? l10n.pwBgtOverall,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                Text(
+                  budget.categoryName ?? l10n.pwBgtOverall,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
                   ),
+                ),
+                if (budget.isOver)
+                  PwPill(l10n.pwBgtOver, color: pw.over)
+                else if (near)
+                  PwPill(l10n.pwBgtNear, color: pw.warn),
+              ],
+            ),
+            Text(
+              l10n.pwBgtRemaining(formats.money(budget.remainingCentavos)),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: budget.isOver ? pw.over : null,
+              ),
+            ),
+            LinearProgressIndicator(
+              value: (budget.spentCentavos / budget.limitCentavos).clamp(0, 1),
+              color: color,
+              backgroundColor: pw.glassLine,
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.item,
+              children: [
+                Text(
+                  l10n.pwBgtSpent(
+                    formats.money(budget.spentCentavos),
+                    formats.money(budget.limitCentavos),
+                  ),
+                  style: muted,
                 ),
                 Text(
                   l10n.pwBgtPercent(budget.percent),
-                  style: TextStyle(fontWeight: FontWeight.w600, color: color),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
                 ),
               ],
             ),
@@ -143,36 +237,6 @@ class BudgetCard extends StatelessWidget {
               ),
               style: muted,
             ),
-            LinearProgressIndicator(
-              value: (budget.spentCentavos / budget.limitCentavos).clamp(0, 1),
-              color: color,
-              backgroundColor: pw.glassLine,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            Text(
-              l10n.pwBgtSpent(
-                formats.money(budget.spentCentavos),
-                formats.money(budget.limitCentavos),
-              ),
-            ),
-            Text(
-              l10n.pwBgtRemaining(formats.money(budget.remainingCentavos)),
-              style: TextStyle(color: budget.isOver ? pw.over : null),
-            ),
-            if (budget.isOver)
-              Row(
-                spacing: 6,
-                children: [
-                  Icon(Icons.warning_rounded, size: 16, color: pw.over),
-                  Flexible(
-                    child: Text(
-                      l10n.pwBgtOver,
-                      style: TextStyle(color: pw.over),
-                    ),
-                  ),
-                ],
-              ),
             if (budget.row.rolloverInCentavos > 0)
               Text(
                 l10n.pwBgtRolled(formats.money(budget.row.rolloverInCentavos)),

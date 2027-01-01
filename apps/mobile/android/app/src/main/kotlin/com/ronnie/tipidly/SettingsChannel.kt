@@ -1,4 +1,4 @@
-package com.ronnie.pennywise
+package com.ronnie.tipidly
 
 import android.app.Activity
 import android.content.ActivityNotFoundException

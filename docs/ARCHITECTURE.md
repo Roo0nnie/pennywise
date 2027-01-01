@@ -1,6 +1,6 @@
-# Penny Wise architecture
+# Tipidly architecture
 
-Penny Wise is a fully offline Android app built with Flutter. There is no server, no login and no network permission.
+Tipidly is a fully offline Android app built with Flutter. There is no server, no login and no network permission.
 
 ## Layers
 

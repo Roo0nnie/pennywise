@@ -5,6 +5,7 @@ import '../../application/account_service.dart';
 import '../../application/goal_providers.dart';
 import '../../application/goal_service.dart';
 import '../../application/providers.dart';
+import '../../core/theme/app_styles.dart';
 import '../../l10n/l10n.dart';
 import '../formats_scope.dart';
 import '../theme.dart';
@@ -12,27 +13,58 @@ import '../widgets.dart';
 import '../amount_input.dart';
 import '../toast.dart';
 
-/// The Goals tab: every goal with its progress.
-class GoalsScreen extends ConsumerWidget {
+/// The Goals tab: the total saved, then every goal with its progress, the
+/// most urgent first.
+class GoalsScreen extends ConsumerStatefulWidget {
   const GoalsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GoalsScreen> createState() => _GoalsState();
+}
+
+class _GoalsState extends ConsumerState<GoalsScreen> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final goals = ref.watch(goalsProvider).value;
+    final all = goals ?? const <GoalView>[];
     final today = ref.watch(databaseProvider).now();
+    final query = _search.text.trim().toLowerCase();
+    final shown = [
+      for (final goal in all)
+        if (goal.name.toLowerCase().contains(query) ||
+            (goal.linkedAccountName?.toLowerCase().contains(query) ?? false))
+          goal,
+    ]..sort((a, b) => _byUrgency(a, b, today));
+
     return PwList(
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.pwGoals,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
+        PwTitleBar(
+          title: l10n.pwGoals,
+          actionLabel: l10n.pwGoalNew,
+          onAction: () => pwPush(context, const GoalEditScreen()),
         ),
+        if (all.isNotEmpty)
+          PwSearchField(
+            controller: _search,
+            hint: l10n.pwGoalSearch,
+            onChanged: (_) => setState(() {}),
+          ),
+        // With one goal its own card already says all of this.
+        if (query.isEmpty && all.length > 1) _GoalsTotal(all, today),
         if (goals != null && goals.isEmpty)
-          PwPanel(child: Text(l10n.pwGoalEmpty)),
-        for (final goal in goals ?? const <GoalView>[])
+          PwPanel(child: Text(l10n.pwGoalEmpty))
+        else if (goals != null && shown.isEmpty)
+          PwPanel(child: Text(l10n.pwSearchEmpty(_search.text.trim()))),
+        for (final goal in shown)
           MergeSemantics(
             child: Semantics(
               button: true,
@@ -43,12 +75,67 @@ class GoalsScreen extends ConsumerWidget {
               ),
             ),
           ),
-        PwButton(
-          label: l10n.pwGoalNew,
-          icon: Icons.add_rounded,
-          onPressed: () => pwPush(context, const GoalEditScreen()),
-        ),
       ],
+    );
+  }
+
+  /// Overdue first, then the nearest target date, then undated, then reached.
+  static int _byUrgency(GoalView a, GoalView b, DateTime today) {
+    int rank(GoalView g) => g.achieved
+        ? 3
+        : g.isOverdue(today)
+        ? 0
+        : g.targetDate != null
+        ? 1
+        : 2;
+    final byRank = rank(a).compareTo(rank(b));
+    if (byRank != 0) return byRank;
+    final (x, y) = (a.targetDate, b.targetDate);
+    return x != null && y != null ? x.compareTo(y) : 0;
+  }
+}
+
+/// What is saved across all goals and what to put aside this month.
+class _GoalsTotal extends StatelessWidget {
+  const _GoalsTotal(this.goals, this.today);
+
+  final List<GoalView> goals;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final formats = context.formats;
+    final muted = TextStyle(fontSize: 12, color: context.pw.muted);
+    var saved = 0, target = 0, monthly = 0;
+    for (final goal in goals) {
+      saved += goal.balanceCentavos;
+      target += goal.targetCentavos;
+      monthly += goal.requiredMonthly(today) ?? 0;
+    }
+    return PwPanel(
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.label,
+          children: [
+            Text(l10n.pwGoalTotalSaved, style: muted),
+            PwAmount(saved, size: 34),
+            Text(
+              l10n.pwGoalTotalTarget(formats.money(target), goals.length),
+              style: muted,
+            ),
+            if (monthly > 0)
+              Text(
+                l10n.pwGoalTotalMonthly(formats.money(monthly)),
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: context.pw.accent,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -63,52 +150,71 @@ class _GoalSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final pw = context.pw;
     final formats = context.formats;
-    final muted = TextStyle(fontSize: 12, color: context.pw.muted);
+    final muted = TextStyle(fontSize: 12, color: pw.muted);
     final monthly = goal.requiredMonthly(today);
+    final overdue = goal.isOverdue(today);
+    final color = goal.achieved
+        ? pw.up
+        : overdue
+        ? pw.over
+        : pw.accent;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: AppSpacing.item,
       children: [
-        Text(goal.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.item,
+          runSpacing: AppSpacing.item,
+          children: [
+            Text(
+              goal.name,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            if (goal.achieved)
+              PwPill(l10n.pwGoalAchieved, color: pw.up)
+            else if (overdue)
+              PwPill(l10n.pwGoalOverdue, color: pw.over),
+          ],
+        ),
         Text(
           l10n.pwGoalSavedOf(
             formats.money(goal.balanceCentavos),
             formats.money(goal.targetCentavos),
           ),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
         ),
         ExcludeSemantics(
           child: LinearProgressIndicator(
             value: (goal.balanceCentavos / goal.targetCentavos).clamp(0, 1),
             minHeight: 8,
             borderRadius: BorderRadius.circular(4),
-            color: goal.achieved ? context.pw.up : context.pw.accent,
-            backgroundColor: context.pw.glass,
+            color: color,
+            backgroundColor: pw.glassLine,
           ),
         ),
-        Text(l10n.pwGoalPercent(goal.percent), style: muted),
-        if (goal.achieved)
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: AppSpacing.item,
+          children: [
+            Text(l10n.pwGoalPercent(goal.percent), style: muted),
+            if (!goal.achieved)
+              Text(
+                l10n.pwGoalRemaining(formats.money(goal.remainingCentavos)),
+                style: muted,
+              ),
+          ],
+        ),
+        if (monthly != null)
           Text(
-            l10n.pwGoalAchieved,
-            style: TextStyle(fontWeight: FontWeight.w600, color: context.pw.up),
-          )
-        else
-          Text(
-            l10n.pwGoalRemaining(formats.money(goal.remainingCentavos)),
-            style: muted,
+            l10n.pwGoalMonthly(formats.money(monthly)),
+            style: TextStyle(fontWeight: FontWeight.w600, color: pw.accent),
           ),
         if (goal.targetDate case final date?)
           Text(l10n.pwGoalByDate(formats.date(date)), style: muted),
-        if (monthly != null)
-          Text(l10n.pwGoalMonthly(formats.money(monthly)), style: muted),
-        if (goal.isOverdue(today))
-          Text(
-            l10n.pwGoalOverdue,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: context.pw.over,
-            ),
-          ),
       ],
     );
   }

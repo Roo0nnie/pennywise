@@ -17,7 +17,7 @@ All formats show the username, the report title, the period and the filters. Amo
 
 | Field | Meaning |
 |---|---|
-| `app` | `Penny Wise` |
+| `app` | `Tipidly` |
 | `report` | Report title |
 | `username` | The profile's username |
 | `generated_at` | UTC time, ISO 8601 |
@@ -54,7 +54,7 @@ Rules that apply to every report:
 ```json
 {
   "meta": {
-    "app": "Penny Wise",
+    "app": "Tipidly",
     "report": "Transaction Register",
     "username": "Alex",
     "generated_at": "2026-12-21T07:30:00.000Z",

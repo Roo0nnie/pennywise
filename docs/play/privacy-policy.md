@@ -1,12 +1,12 @@
-# Penny Wise privacy policy
+# Tipidly privacy policy
 
 Last updated: [DATE]
 
-Penny Wise is an offline personal finance app. This policy says what happens to your information.
+Tipidly is an offline personal finance app. This policy says what happens to your information.
 
 ## What we collect
 
-Nothing. Penny Wise does not collect, transmit, share or sell any personal or financial information. The app has no internet permission and cannot send data anywhere. It contains no advertising, analytics, crash reporting or other third-party software that collects data.
+Nothing. Tipidly does not collect, transmit, share or sell any personal or financial information. The app has no internet permission and cannot send data anywhere. It contains no advertising, analytics, crash reporting or other third-party software that collects data.
 
 ## What stays on your device
 
@@ -14,11 +14,11 @@ The name you enter, your accounts, transactions, budgets, goals, recurring items
 
 ## Backup and loss of data
 
-Penny Wise turns off Android backup and device-to-device transfer, so your data does not leave the phone that way either. This means your data cannot be recovered if you uninstall the app, clear its data or lose or reset your device. Reports you export are your only copy, and they cannot be imported back.
+Tipidly turns off Android backup and device-to-device transfer, so your data does not leave the phone that way either. This means your data cannot be recovered if you uninstall the app, clear its data or lose or reset your device. Reports you export are your only copy, and they cannot be imported back.
 
 ## Files you export
 
-When you export a report, you choose where it is saved or which app receives it. After that, the file is outside Penny Wise and governed by whoever holds it. Delete exports you no longer need.
+When you export a report, you choose where it is saved or which app receives it. After that, the file is outside Tipidly and governed by whoever holds it. Delete exports you no longer need.
 
 ## Deleting your data
 
@@ -26,7 +26,7 @@ You can erase everything at any time in Settings, or by uninstalling the app. Fi
 
 ## Children
 
-Penny Wise does not collect information from anyone, including children.
+Tipidly does not collect information from anyone, including children.
 
 ## Your rights
 

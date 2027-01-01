@@ -6,7 +6,7 @@
 class AppInfo {
   AppInfo._();
 
-  static const String name = 'Turbo Template';
+  static const String name = 'Tipidly';
 
   /// App version, from `pubspec.yaml`'s `version:` field.
   ///

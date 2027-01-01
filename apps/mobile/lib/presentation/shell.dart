@@ -10,12 +10,11 @@ import 'recurring_startup.dart';
 import 'screens/home_screen.dart';
 import 'screens/more_screen.dart';
 import 'screens/transaction_form_screen.dart';
-import 'screens/transactions_screen.dart';
 import 'theme.dart';
 import 'tour/guided_tour.dart';
 import 'widgets.dart';
 
-/// Floating pill navigation over the five main sections.
+/// Floating pill navigation over the four main sections.
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
@@ -124,14 +123,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final l10n = context.l10n;
     final items = [
       (Icons.home_rounded, l10n.pwHome),
-      (Icons.receipt_long_rounded, l10n.pwTransactions),
       (Icons.pie_chart_rounded, l10n.pwBudgets),
       (Icons.flag_rounded, l10n.pwGoals),
       (Icons.more_horiz_rounded, l10n.pwMore),
     ];
     final tour = _tourStep;
     final shell = BudgetAlertsHost(
-      onOpenBudgets: () => setState(() => _index = 2),
+      onOpenBudgets: () => setState(() => _index = 1),
       child: PopScope(
         // Back ends the tour, then returns to Home, then leaves the app.
         canPop: _index == 0 && tour == null,
@@ -164,14 +162,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             ),
           ),
           child: switch (_index) {
-            0 => HomeScreen(
-              onSeeAll: () => setState(() => _index = 1),
-              onTour: _startTour,
-              tourKeys: _tourKeys,
-            ),
-            1 => const TransactionsScreen(),
-            2 => const BudgetsScreen(),
-            3 => const GoalsScreen(),
+            0 => HomeScreen(onTour: _startTour, tourKeys: _tourKeys),
+            1 => const BudgetsScreen(),
+            2 => const GoalsScreen(),
             _ => const MoreScreen(),
           },
         ),
