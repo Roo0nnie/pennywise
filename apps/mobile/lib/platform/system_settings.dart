@@ -5,7 +5,14 @@ import 'package:flutter/services.dart';
 abstract interface class SystemSettings {
   /// The notification settings of this app.
   Future<void> openNotificationSettings();
+
+  /// The privacy policy, in the browser. The app itself stays offline.
+  Future<void> openPrivacyPolicy();
 }
+
+/// Also entered in Play Console; keep the two the same.
+const privacyPolicyUrl =
+    'https://qtask-policy.vercel.app/tipidly/privacy-policy';
 
 class AndroidSystemSettings implements SystemSettings {
   const AndroidSystemSettings();
@@ -15,6 +22,10 @@ class AndroidSystemSettings implements SystemSettings {
   @override
   Future<void> openNotificationSettings() =>
       _channel.invokeMethod<void>('openNotificationSettings');
+
+  @override
+  Future<void> openPrivacyPolicy() =>
+      _channel.invokeMethod<void>('openUrl', privacyPolicyUrl);
 }
 
 /// The default until `main.dart` overrides it, and in tests.
@@ -23,4 +34,7 @@ class NoSystemSettings implements SystemSettings {
 
   @override
   Future<void> openNotificationSettings() async {}
+
+  @override
+  Future<void> openPrivacyPolicy() async {}
 }

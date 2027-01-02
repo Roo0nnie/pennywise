@@ -24,6 +24,11 @@ class FakeSystemSettings implements SystemSettings {
 
   @override
   Future<void> openNotificationSettings() async => opened++;
+
+  int policyOpened = 0;
+
+  @override
+  Future<void> openPrivacyPolicy() async => policyOpened++;
 }
 
 void main() {
@@ -164,6 +169,13 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await settle(tester);
     }
+
+    testWidgets('About opens the privacy policy', (tester) async {
+      await start(tester);
+      await tap(tester, find.text('Privacy policy'));
+      expect(system.policyOpened, 1);
+      await close(tester);
+    });
 
     testWidgets('the device-only card is always there and opens export', (
       tester,

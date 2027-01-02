@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/notification_prefs.dart';
 import '../../application/profile_service.dart';
 import '../../application/providers.dart';
 import '../../application/settings_service.dart';
 import '../../domain/formats.dart';
 import '../../l10n/l10n.dart';
+import '../../platform/system_settings.dart';
 import '../data_settings.dart';
 import '../lock/security_settings.dart';
 import '../notification_settings.dart';
 import '../theme.dart';
+import '../toast.dart';
 import '../widgets.dart';
 
 /// Sections of the settings. Later tickets fill the empty ones.
@@ -124,6 +128,23 @@ class SettingsScreen extends ConsumerWidget {
             PwSurface(
               onTap: () => pwPush(context, const DiagnosticsScreen()),
               child: Text(l10n.pwInsDiagnostics),
+            ),
+            PwSurface(
+              onTap: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                try {
+                  await ref.read(systemSettingsProvider).openPrivacyPolicy();
+                } on PlatformException {
+                  // No browser: show the address so it can be typed elsewhere.
+                  messenger.showSnackBar(
+                    pwToast(
+                      l10n.pwPrivacyPolicyFailed(privacyPolicyUrl),
+                      tone: PwTone.error,
+                    ),
+                  );
+                }
+              },
+              child: Text(l10n.pwPrivacyPolicy),
             ),
           ]),
         ],

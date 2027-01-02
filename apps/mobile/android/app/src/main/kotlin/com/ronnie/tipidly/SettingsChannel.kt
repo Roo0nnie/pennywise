@@ -3,6 +3,7 @@ package com.ronnie.tipidly
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
@@ -21,6 +22,16 @@ object SettingsChannel {
                         result.success(null)
                     } catch (e: ActivityNotFoundException) {
                         result.error("unavailable", "No settings screen", null)
+                    }
+                }
+                "openUrl" -> {
+                    // Handed to the browser, so no INTERNET permission is needed.
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(call.arguments as String))
+                    try {
+                        activity.startActivity(intent)
+                        result.success(null)
+                    } catch (e: ActivityNotFoundException) {
+                        result.error("unavailable", "No browser", null)
                     }
                 }
                 else -> result.notImplemented()

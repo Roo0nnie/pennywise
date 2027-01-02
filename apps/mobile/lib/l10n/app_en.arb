@@ -1428,5 +1428,9 @@
   "pwBgtAttention": "Needs attention ({count})",
   "@pwBgtAttention": {"description": "Filter that shows budgets near or over their limit.", "placeholders": {"count": {"type": "int"}}},
   "pwBgtNear": "Near limit",
-  "@pwBgtNear": {"description": "Label on a budget that reached its warning level."}
+  "@pwBgtNear": {"description": "Label on a budget that reached its warning level."},
+  "pwPrivacyPolicy": "Privacy policy",
+  "@pwPrivacyPolicy": {"description": "Tipidly: Settings, opens the privacy policy in the browser"},
+  "pwPrivacyPolicyFailed": "Could not open a browser. Visit {url}",
+  "@pwPrivacyPolicyFailed": {"description": "Tipidly: Shown when no browser can open the privacy policy", "placeholders": {"url": {"type": "String"}}}
 }
